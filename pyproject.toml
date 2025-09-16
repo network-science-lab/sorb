@@ -1,0 +1,50 @@
+[project]
+name = "infmax_benchmark"
+authors = [
+    {name = "Michał Czuba"},
+    {name = "Mateusz Stolarski"},
+    {name = "Piotr Bródka"},
+    {name = "Piotr Bielak"}
+]
+
+version = "0.0.1"
+description = "Benchmark for Influence Maximisation tasks on various network types"
+readme = "README.md"
+license = { text="MIT" }
+dynamic = ["version"]
+requires-python = ">=3.12"
+dependencies = ["env/requirements.txt"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "isort",
+    "black",
+    "pylint"
+    ]
+
+[build-system]
+requires = ["setuptools>=60.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["infmax_benchmark*"]
+
+[tool.setuptools.dynamic]
+version = {attr = "infmax_benchmark.version.__version__"}
+[project.scripts]
+infmax-benchmark = "infmax_benchmark.__main__:cli"
+
+[tool.black]
+line-length = 79
+target-version = ["py311"]
+
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra"
+testpaths = ["tests"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+lines_after_imports = 2
