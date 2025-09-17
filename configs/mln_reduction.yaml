@@ -16,14 +16,14 @@ data:
   reduce:
     - name: ckm_physicians
       features_type: zeros
-    - name: eu_transportation
-      features_type: zeros
-    - name: l2_course
-      features_type: zeros
-    - name: arxiv_netscience_coauthorship
-      features_type: zeros
-    - name: timik1q2009
-      features_type: zeros
+    # - name: eu_transportation
+    #   features_type: zeros
+    # - name: l2_course
+    #   features_type: zeros
+    # - name: arxiv_netscience_coauthorship
+    #   features_type: zeros
+    # - name: timik1q2009
+    #   features_type: zeros
 
 reduction:
   device: cpu
@@ -64,3 +64,4 @@ infmax:
 # TODO: ALLOW SS COMPUTATION FOR NEW MLN NETWORKS -> ADD SIMULATOR AS .gitmodule?
 # TODO: COMPUTE NEW NETWORKS -> Prepare data, prepare script, run
 # TODO: README
+# TODO: MLN LAYER COMBINATION APPROACH

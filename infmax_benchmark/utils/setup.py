@@ -54,7 +54,7 @@ def setup(cfg: DictConfig) -> dict[str, Any]:
 
 
 def _setup_reduction_methods(config: dict[str, Any]) -> dict[str, Any]:
-    if (config.get("reduction")):
+    if config.get("reduction"):
         config["reduction"]["reduction_model"] = [
             AVAILABLE_AGENTS[reduction_model]
             for reduction_model in config["reduction"]["reduction_model"]
@@ -78,9 +78,7 @@ def _setup_infmax_methods(config: dict[str, Any]) -> dict[str, Any]:
 
 
 # TODO: UPDATE AFTER CONNECTING SP CALCULATIONS
-def _setup_data(
-    config: dict[str, Any]
-) -> None:
+def _setup_data(config: dict[str, Any]) -> None:
     save_dir = Path(config["base"]["output_dir"])
 
     for network_info in config["data"]["reduce"]:

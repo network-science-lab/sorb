@@ -10,9 +10,9 @@ from tqdm import tqdm
 
 from infmax_benchmark.data_models.mln_hetero_data import MLNHeteroData
 from infmax_benchmark.datamodule.loader import get_datasets
-from infmax_benchmark.utils.coarsening import reduce_with_mapping
+from infmax_benchmark.reduction.coarsening import reduce_with_mapping
+from infmax_benchmark.reduction.sparsification import reduce
 from infmax_benchmark.utils.reduction import save_reduced_graph
-from infmax_benchmark.utils.sparsification import reduce
 from infmax_benchmark.utils.wraps import log_execution
 
 

@@ -27,7 +27,7 @@ def add_tqdm_logger():
 class TqdmStream:
     def write(self, msg):
         msg = msg.strip()
-        if msg:  # unik pustych linii
+        if msg:  # avoid blank lines
             tqdm.write(msg, file=sys.__stdout__)
 
     def flush(self):
