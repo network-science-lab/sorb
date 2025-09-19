@@ -20,7 +20,7 @@ git submodule init && git submodule update
 
 ```
 
-II. Then, prepare the environment and install submodule code:
+II. Then, check `requirements.txt` to comment cuda/cpu configuration depends on your server, prepare the environment and install submodule code:
 
 ```bash
 conda env create -f env/conda.yaml
