@@ -38,8 +38,8 @@ reduction:
   reduction_model:
     - VariationNeighborhoods
     # - AffinityGs
-    # - name: LocalDegree
-    # - name: GSpar
+    # - LocalDegree
+    # - GSpar
 
 infmax:
   task:

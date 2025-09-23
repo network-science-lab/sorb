@@ -79,6 +79,10 @@ def _setup_infmax_methods(config: dict[str, Any]) -> dict[str, Any]:
 
 # TODO: UPDATE AFTER CONNECTING SP CALCULATIONS
 def _setup_data(config: dict[str, Any]) -> None:
+    if not config["data"].get("reduce") or not len(config["data"]["reduce"]):
+        logging.info("There is no provided data configuration")
+        return
+
     save_dir = Path(config["base"]["output_dir"])
 
     for network_info in config["data"]["reduce"]:
