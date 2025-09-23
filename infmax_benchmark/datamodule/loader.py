@@ -6,12 +6,20 @@ from typing import Any
 import network_diffusion as nd
 import networkx as nx
 
-from data.tsds_utils.loaders.net_loader import load_net_names
 from infmax_benchmark.data_models.mln_info import MLNInfo
 from infmax_benchmark.dataset.super_spreaders_dataset import (
     SuperSpreadersDataset,
 )
 from infmax_benchmark.utils.misc import majority_vote_with_importance
+
+
+def _load_net_names(
+    net_type: str,
+    base_dir: Path,
+) -> list[str]:
+    return [
+        net_path.name for net_path in (base_dir / "raw" / net_type).iterdir()
+    ]
 
 
 def _load_mln_info_chunk(
@@ -33,7 +41,10 @@ def _load_mln_info_chunk(
             y_type=labels_type,
             base_dir=base_dir,
         )
-        for net_name in load_net_names(net_type=network_type)
+        for net_name in _load_net_names(
+            net_type=network_type,
+            base_dir=base_dir,
+        )
     ]
 
     return mlni_chunk

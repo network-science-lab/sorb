@@ -1,0 +1,37 @@
+base:
+  random_seed: 43
+  number_of_threads: 1
+  output_dir: ./_data_results
+data:
+  name: SuperSpreadersDataset
+  feature_lenght: 5
+  icm:
+    protocol: AND
+    p: -1 # AND: {0.80, 0.85, 0.90, 0.95}, OR: {0.05, 0.10, 0.15, 0.20}, -1 to avg SP in protocol
+  output_label_name:
+    - simulation_length
+    - exposed
+    - peak_iteration
+    - peak_infected
+
+reduction:
+  mln_reduction_strategy: multigraph # multigraph/merged/sequential
+  device: cpu # cpu
+  gpu_id: -1 # cpu
+  epochs: 10
+  trans_setting: trans # trans/None
+  reduction_rate: [0.75] # the percentage of the graph that will be reduced
+  reduction_model:
+    - VariationNeighborhoods
+
+infmax:
+  task:
+    - name: top_spreader
+      stochastic_infmax: 3
+    - name: ranking
+      stochastic_infmax: 3
+  infmax_models:
+    - name: "deg-c"
+      class: "CentralityChoice"
+      parameters:
+        centrality: "degree"
