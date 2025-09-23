@@ -46,6 +46,7 @@ infmax:
     - name: top_spreader
       stochastic_infmax: 3
       # stochastic_infmax: 30
+      nb_diffusion_seeds: 1
     - name: ranking
       stochastic_infmax: 3
       # stochastic_infmax: 30

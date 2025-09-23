@@ -1,7 +1,7 @@
 """Loader for influence maximisations methods."""
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from infmax_benchmark.infmax.models import (
     BaseChoice,
@@ -9,8 +9,6 @@ from infmax_benchmark.infmax.models import (
     DegreeCentralityDiscount,
     NeighbourhoodSizeDiscount,
 )
-from infmax_benchmark.utils.simulation import Network
-from infmax_benchmark.utils.wraps import log_execution
 
 
 @dataclass
@@ -21,6 +19,7 @@ class SeedSet:
     repetition_nb: int
     seeds: set[str]
     p: float
+    protocol: Literal["OR", "AND"]
 
 
 def load_infmax_models(
