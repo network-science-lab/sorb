@@ -26,6 +26,7 @@ data:
     #   features_type: zeros
 
 reduction:
+  mln_reduction_strategy: multigraph # multigraph/merged/sequential
   # device: cuda:0 # gpu
   # gpu_id: 0 # gpu
   device: cpu # cpu
@@ -45,6 +46,7 @@ infmax:
     - name: top_spreader
       stochastic_infmax: 3
       # stochastic_infmax: 30
+      nb_diffusion_seeds: 1
     - name: ranking
       stochastic_infmax: 3
       # stochastic_infmax: 30
@@ -64,4 +66,3 @@ infmax:
     #   class: "DegreeCentralityDiscount"
 # TODO: ALLOW SS COMPUTATION FOR NEW MLN NETWORKS -> ADD SIMULATOR AS .gitmodule?
 # TODO: COMPUTE NEW NETWORKS -> Prepare data, prepare script, run
-# TODO: MLN LAYER COMBINATION APPROACH
