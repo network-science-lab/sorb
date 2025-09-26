@@ -121,6 +121,30 @@ def reduce_graph(
         [type, TransAndInd], tuple[TransAndInd, dict[int, int], Graph]
     ],
 ) -> dict[str, dict[str, Any]]:
+    """Core function that handles graph reduction based on the provided configuration.
+
+    Args:
+        config (dict[str, Any]): Reduction configuration. Crucial values include
+            `mln_reduction_strategy` and `reduction_rate`.
+        mln (MLNHeteroData): Graph object to be reduced.
+        agent_class (type): Reduction algorithm class object.
+        reduce_fn (Callable[[type, TransAndInd], tuple[TransAndInd, dict[int, int], Graph]]):
+            The reduction function to be used. Depending on the algorithm type
+            (sparsification or coarsening), the proper function must be provided.
+
+    Raises:
+        ValueError: Raised if the reduction strategy is not one of
+            'multigraph', 'merged', or 'sequential'.
+
+    Returns:
+        dict[str, dict[str, Any]]: Reduced MLN. The outer dictionary is keyed by relation name.
+            Each inner dictionary contains:
+                - the reduced `nx.Graph`
+                - a mapping (for coarsening-based algorithms) that provides information
+                about the assignment of original nodes to supernodes, along with
+                their importance.
+    """
+
     num_relations = (
         len(mln.edge_index_dict)
         if config["reduction"].get("mln_reduction_strategy", "")

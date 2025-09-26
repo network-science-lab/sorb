@@ -8,7 +8,7 @@ This repository is part of a broader research codebase composed of multiple inte
 I. [infmax-simulator-icm-mln](https://github.com/network-science-lab/infmax-simulator-icm-mln) -  computing spreading potential and evaluating influence maximisation methods.. <br>
 II. [top-spreaders-dataset](https://github.com/network-science-lab/top-spreaders-dataset) - storage and access layer for the `TopSpreadersDataset`. <br>
 
-* Authors: Piotr Bródka, Michał Czuba, Mateusz Stolarski, Piotr Bielak
+* Authors: Mateusz Stolarski, Michał Czuba, Piotr Bródka, Piotr Bielak
 * Affiliation: WUST, Wrocław, Lower Silesia, Poland
 
 ## Runtime configuration
