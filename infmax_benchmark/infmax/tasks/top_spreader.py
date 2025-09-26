@@ -96,8 +96,9 @@ def get_seed_sets(
                     protocol=protocol,
                     p=p,
                     nb_seeds=nb_seeds,
-                ),
+                )[:nb_seeds],
                 p=p,
+                protocol=protocol,
             )
             for i in range(repetitions_infmax)
         ]

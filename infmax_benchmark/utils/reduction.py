@@ -33,9 +33,9 @@ def save_reduced_graph(
 
     for layer_key in y_relations.keys():
         _, relation, _ = layer_key
-        relation = [
-            key for key, value in mln.layers_map.items() if value == relation
-        ][0]
+        relation = "-".join(
+            [key for key, value in mln.layers_map.items() if value in relation]
+        )
         mapping = y_relations[layer_key]["mapping"]
         graph = y_relations[layer_key]["graph"]
 

@@ -121,11 +121,47 @@ def reduce_graph(
         [type, TransAndInd], tuple[TransAndInd, dict[int, int], Graph]
     ],
 ) -> dict[str, dict[str, Any]]:
-    edge_index_dict = mln.edge_index_dict
+    """Core function that handles graph reduction based on the provided configuration.
+
+    Args:
+        config (dict[str, Any]): Reduction configuration. Crucial values include
+            `mln_reduction_strategy` and `reduction_rate`.
+        mln (MLNHeteroData): Graph object to be reduced.
+        agent_class (type): Reduction algorithm class object.
+        reduce_fn (Callable[[type, TransAndInd], tuple[TransAndInd, dict[int, int], Graph]]):
+            The reduction function to be used. Depending on the algorithm type
+            (sparsification or coarsening), the proper function must be provided.
+
+    Raises:
+        ValueError: Raised if the reduction strategy is not one of
+            'multigraph', 'merged', or 'sequential'.
+
+    Returns:
+        dict[str, dict[str, Any]]: Reduced MLN. The outer dictionary is keyed by relation name.
+            Each inner dictionary contains:
+                - the reduced `nx.Graph`
+                - a mapping (for coarsening-based algorithms) that provides information
+                about the assignment of original nodes to supernodes, along with
+                their importance.
+    """
+
+    num_relations = (
+        len(mln.edge_index_dict)
+        if config["reduction"].get("mln_reduction_strategy", "")
+        == "sequential"
+        else 1
+    )
 
     y_relations = {}
-    for layer_idx in range(len(edge_index_dict)):
-        layer_name, slim_data = mln.to_slim_data(layer_idx)
+    for layer_idx in range(num_relations):
+        if config["reduction"]["mln_reduction_strategy"] == "multigraph":
+            layer_name, slim_data = mln.to_merged_slim_data()
+        elif config["reduction"]["mln_reduction_strategy"] == "merged":
+            layer_name, slim_data = mln.to_merged_slim_data(merge=True)
+        elif config["reduction"]["mln_reduction_strategy"] == "sequential":
+            layer_name, slim_data = mln.to_slim_data(layer_idx)
+        else:
+            raise ValueError("Incorrect MLN reduction strategy")
 
         agent = agent_class(
             setting=config["reduction"]["trans_setting"],
@@ -133,11 +169,13 @@ def reduce_graph(
             args=config["graph_slim"],
         )
 
-        mapped_layer_name = [
-            key
-            for key, value in mln.layers_map.items()
-            if value == layer_name[1]
-        ][0]
+        mapped_layer_name = "-".join(
+            [
+                key
+                for key, value in mln.layers_map.items()
+                if value in layer_name[1]
+            ]
+        )
         agent.args.dataset = (
             f"{mln.network_type}_{mln.network_name}_{mapped_layer_name}"
         )

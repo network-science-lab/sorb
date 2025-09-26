@@ -11,6 +11,7 @@ import torch
 from bidict import bidict
 from graphslim.dataset.loader import TransAndInd
 from torch_geometric.data import Data, HeteroData
+from torch_geometric.utils import coalesce, to_undirected
 from typing_extensions import Self
 
 from data.tsds_utils.loaders.centrality_loader import load_centralities
@@ -205,9 +206,8 @@ class MLNHeteroData(HeteroData):
     def to_slim_data(
         self,
         layer_idx: int,
-    ) -> tuple[str, TransAndInd]:
-        # transform MLNHeteroData to TransAndInd and return layer_name
-        # all nodes will be in train/val/test masks
+    ) -> tuple[tuple[str, str, str], TransAndInd]:
+        # transform MLNHeteroData layer to TransAndInd and return layer_name
         z_mask = 1 - self.z_dict[ACTOR]
         layer_x = self.x_dict[ACTOR] * z_mask[:, layer_idx].unsqueeze(
             dim=1
@@ -215,29 +215,76 @@ class MLNHeteroData(HeteroData):
         layer_name, layer_edges = list(self.edge_index_dict.items())[layer_idx]
 
         layer_data = Data(x=layer_x, edge_index=layer_edges)
-        layer_data.y = torch.zeros(layer_data.num_nodes, dtype=torch.long)
+        slim_data = self._data_to_trans_and_ind(layer_data)
 
-        perm = torch.randperm(layer_data.num_nodes)
+        return layer_name, slim_data
+
+    def to_merged_slim_data(
+        self, merge: bool = False
+    ) -> tuple[tuple[str, str, str], TransAndInd]:
+        # transform full MLNHeteroData to TransAndInd and return layer_name
+        # all layers will be merged into single one
+        xs = []
+        node_slices = {}
+        start = 0
+        for node_type, x in self.x_dict.items():
+            xs.append(x)
+            node_slices[node_type] = (start, start + x.size(0))
+            start += x.size(0)
+
+        x_all = torch.cat(xs, dim=0)
+
+        edge_indices = []
+        for i, (src, rel, dst) in enumerate(self.edge_types):
+            src_nodes, dst_nodes = self[rel].edge_index
+
+            src_start, _ = node_slices[src]
+            dst_start, _ = node_slices[dst]
+            src_nodes = src_nodes + src_start
+            dst_nodes = dst_nodes + dst_start
+
+            edge_indices.append(torch.stack([src_nodes, dst_nodes], dim=0))
+
+        edge_index = torch.cat(edge_indices, dim=1)
+        data = Data(x=x_all, edge_index=edge_index)
+
+        if merge:
+            edge_index = coalesce(
+                edge_index=data.edge_index,
+                num_nodes=data.num_nodes,
+            )
+            data.edge_index = to_undirected(edge_index.contiguous())
+
+        slim_data = self._data_to_trans_and_ind(data)
+
+        rel = "-".join([r for _, r, _ in self.edge_types])
+        return (ACTOR, rel, ACTOR), slim_data
+
+    def _data_to_trans_and_ind(self, data: Data) -> TransAndInd:
+        # all nodes will be in train/val/test masks
+        data.y = torch.zeros(data.num_nodes, dtype=torch.long)
+
+        perm = torch.randperm(data.num_nodes)
         idx_train = perm
         idx_val = perm
         idx_test = perm
 
-        train_mask = torch.zeros(layer_data.num_nodes, dtype=torch.bool)
-        val_mask = torch.zeros(layer_data.num_nodes, dtype=torch.bool)
-        test_mask = torch.zeros(layer_data.num_nodes, dtype=torch.bool)
+        train_mask = torch.zeros(data.num_nodes, dtype=torch.bool)
+        val_mask = torch.zeros(data.num_nodes, dtype=torch.bool)
+        test_mask = torch.zeros(data.num_nodes, dtype=torch.bool)
 
         train_mask[idx_train] = True
         val_mask[idx_val] = True
         test_mask[idx_test] = True
 
-        layer_data.train_mask = train_mask
-        layer_data.val_mask = val_mask
-        layer_data.test_mask = test_mask
+        data.train_mask = train_mask
+        data.val_mask = val_mask
+        data.test_mask = test_mask
 
-        layer_data.idx_train = idx_train
-        layer_data.idx_val = idx_val
-        layer_data.idx_test = idx_test
+        data.idx_train = idx_train
+        data.idx_val = idx_val
+        data.idx_test = idx_test
 
-        slim_data = TransAndInd(layer_data, dataset="")
+        slim_data = TransAndInd(data, dataset="")
 
-        return layer_name, slim_data
+        return slim_data
