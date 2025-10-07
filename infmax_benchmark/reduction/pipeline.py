@@ -94,7 +94,7 @@ def _setup_graph_slim(
     args = cli(standalone_mode=False)
     args.reduction_rate = reduction_rate
     args.gpu_id = config["reduction"]["gpu_id"]
-    args.device = config["reduction"]["device"]
+    args.device = config["base"]["device"]
     args.epochs = config["reduction"]["epochs"]
     args.save_path = (
         f"{config['hydra']['runtime']['output_dir']}/reduction_checkpoints"
@@ -179,6 +179,8 @@ def reduce_graph(
         agent.args.dataset = (
             f"{mln.network_type}_{mln.network_name}_{mapped_layer_name}"
         )
+
+        slim_data.actors_map = mln.actors_map
 
         _, _supernode_mapping, _G_nx = reduce_fn(
             agent=agent,

@@ -10,7 +10,7 @@ from omegaconf import DictConfig
 from data.tsds_utils.loaders.centrality_loader import (
     load_centralities_path,
 )
-from data.tsds_utils.loaders.net_loader import load_net_names, load_network
+from data.tsds_utils.loaders.net_loader import load_network
 from data.tsds_utils.loaders.sp_loader import load_sp_paths
 from infmax_benchmark import CONFIGS_PATH
 from infmax_benchmark.infmax.loader import load_infmax_models
@@ -86,49 +86,41 @@ def _setup_data(config: dict[str, Any]) -> None:
     save_dir = Path(config["base"]["output_dir"])
 
     for network_info in config["data"]["reduce"]:
-        try:
-            mln_names = load_net_names(network_info["name"])
-        except AttributeError as e:
-            logging.error(e)
-            logging.info(f"Skipping {network_info['name']}")
-            continue
+        mln = load_network(
+            net_type=network_info["type"],
+            net_name=network_info["name"],
+            as_tensor=False,
+        )
 
-        for mln_name in mln_names:
-            mln = load_network(
-                net_type=network_info["name"],
-                net_name=mln_name,
-                as_tensor=False,
+        mln_save_dir = save_dir / network_info["type"] / network_info["name"]
+        mln_save_dir.mkdir(exist_ok=True, parents=True)
+
+        for layer_name, layer in mln.layers.items():
+            nx.write_adjlist(
+                G=layer,
+                path=f"{str(mln_save_dir)}/{layer_name}.adjlist",
             )
 
-            mln_save_dir = save_dir / "raw" / network_info["name"] / mln_name
-            mln_save_dir.mkdir(exist_ok=True, parents=True)
+        sp_save_dir = save_dir / "sp" / network_info["type"] / network_info["name"]
+        sp_save_dir.mkdir(exist_ok=True, parents=True)
+        sp_paths_all = load_sp_paths(
+            net_type=network_info["type"],
+            net_name=network_info["name"],
+        )
+        _ = [
+            shutil.copy(src=src, dst=sp_save_dir / src.name)
+            for src in sp_paths_all
+        ]
 
-            for layer_name, layer in mln.layers.items():
-                nx.write_adjlist(
-                    G=layer,
-                    path=f"{str(mln_save_dir)}/{layer_name}.adjlist",
-                )
-
-            sp_save_dir = save_dir / "sp" / network_info["name"] / mln_name
-            sp_save_dir.mkdir(exist_ok=True, parents=True)
-            sp_paths_all = load_sp_paths(
-                net_type=network_info["name"],
-                net_name=mln_name,
-            )
-            _ = [
-                shutil.copy(src=src, dst=sp_save_dir / src.name)
-                for src in sp_paths_all
-            ]
-
-            centrality_save_dir = (
-                save_dir / "centrality" / network_info["name"]
-            )
-            centrality_save_dir.mkdir(exist_ok=True, parents=True)
-            src_centralities = load_centralities_path(
-                network_type=network_info["name"],
-                network_name=mln_name,
-            )
-            shutil.copy(
-                src=src_centralities,
-                dst=centrality_save_dir / f"{mln_name}.csv",
-            )
+        centrality_save_dir = (
+            save_dir / "centrality" / network_info["type"]
+        )
+        centrality_save_dir.mkdir(exist_ok=True, parents=True)
+        src_centralities = load_centralities_path(
+            network_type=network_info["type"],
+            network_name=network_info["name"],
+        )
+        shutil.copy(
+            src=src_centralities,
+            dst=centrality_save_dir / f"{network_info['name']}.csv",
+        )

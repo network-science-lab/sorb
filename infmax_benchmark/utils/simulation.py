@@ -32,9 +32,6 @@ class Network:
             n_name=n_name,
         )
         graph_pt = nd.MultilayerNetworkTorch.from_mln(graph_nx)
-        graph_pt.actors_map = bidict(
-            {str(a_id): a_idx for a_id, a_idx in graph_pt.actors_map.items()}
-        )
         return cls(n_type, n_name, graph_pt, graph_nx, mapping)
 
     def __repr__(self) -> str:

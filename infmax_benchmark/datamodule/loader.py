@@ -24,6 +24,7 @@ def _load_net_names(
 
 def _load_mln_info_chunk(
     network_type: str,
+    network_name: str,
     labels_type: str,
     features_type: str,
     protocol: str,
@@ -34,15 +35,11 @@ def _load_mln_info_chunk(
     mlni_chunk = [
         MLNInfo.from_config(
             mln_type=network_type,
-            mln_name=net_name,
+            mln_name=network_name,
             icm_protocol=protocol,
             icm_p=p,
             x_type=features_type,
             y_type=labels_type,
-            base_dir=base_dir,
-        )
-        for net_name in _load_net_names(
-            net_type=network_type,
             base_dir=base_dir,
         )
     ]
@@ -64,7 +61,8 @@ def get_dataset(
         mlni_nets = []
         for network_config in networks_config:
             mlni_chunk = _load_mln_info_chunk(
-                network_type=network_config["name"],
+                network_type=network_config["type"],
+                network_name=network_config["name"],
                 labels_type=labels,
                 features_type=network_config["features_type"],
                 protocol=protocol,
@@ -75,7 +73,7 @@ def get_dataset(
         return SuperSpreadersDataset(
             networks=mlni_nets,
             input_dim=input_dim,
-            mln_path=base_dir / "raw",
+            mln_path=base_dir,
             output_dim=len(labels),
             transform=transform,
         )

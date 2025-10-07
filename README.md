@@ -26,6 +26,7 @@ II. Then, check `requirements.txt` to comment cuda/cpu configuration depends on 
 conda env create -f env/conda.yaml
 conda activate infmax-benchmark
 pip install -e data
+pip install -e simulator
 pip install --upgrade -r env/requirements.txt
 ```
 

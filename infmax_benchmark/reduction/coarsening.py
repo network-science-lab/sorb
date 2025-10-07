@@ -5,6 +5,7 @@ from collections.abc import Sequence
 import networkx as nx
 import numpy as np
 import scipy.sparse as sp
+from bidict import bidict
 from graphslim.coarsening.coarsening_base import Coarsen
 from graphslim.dataset.convertor import ei2csr
 from graphslim.dataset.loader import TransAndInd
@@ -83,8 +84,8 @@ def reduce_with_mapping(
         candidate=candidate,
         C_list=C_list,
         Gc_list=Gc_list,
-        num_original_nodes=data.num_nodes,
         orig_adj=data.adj_full,
+        actors_map=data.actors_map,
     )
 
     if args.setting == "trans":
@@ -116,7 +117,7 @@ def extract_node_to_supernode(
     candidate: Sequence[Graph],
     C_list: Sequence[np.ndarray],
     Gc_list: Sequence[graphs.Graph],
-    num_original_nodes: int,
+    actors_map: bidict,
     orig_adj: sp.csr_matrix | None = None,
 ) -> dict[int, dict[str, int | float]]:
     """
@@ -138,19 +139,24 @@ def extract_node_to_supernode(
             importance = (
                 float(degrees[orig_global_idx]) if degrees is not None else 1.0
             )
-            supernode_mapping[int(orig_global_idx)] = {
+            original_key = [
+                key
+                for key, value in actors_map.items()
+                if value == orig_global_idx
+            ][0]
+            supernode_mapping[original_key] = {
                 "supernode": super_global,
                 "importance": importance,
             }
         supernode_offset += Gc.W.shape[0]
 
     # Fallback – pruned nodes
-    for node_id in range(num_original_nodes):
-        if node_id not in supernode_mapping:
+    for map_node, node_id in actors_map.items():
+        if map_node not in supernode_mapping:
             importance = (
                 float(degrees[node_id]) if degrees is not None else 0.0
             )
-            supernode_mapping[node_id] = {
+            supernode_mapping[map_node] = {
                 "supernode": supernode_offset,
                 "importance": importance,
             }

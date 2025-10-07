@@ -1,11 +1,11 @@
+import shutil
 import sys
-from itertools import product
 from pathlib import Path
 from typing import Any
 
 from tqdm import tqdm
 
-from infmax_benchmark.infmax.loader import SeedSet, load_infmax_models
+from infmax_benchmark.infmax.loader import SeedSet
 from infmax_benchmark.infmax.models import BaseChoice
 from infmax_benchmark.utils.os import export_dataclasses
 from infmax_benchmark.utils.simulation import COMBINED_P, Network
@@ -33,39 +33,57 @@ def compute_top_spreader(
         paths = list(
             (Path(config["base"]["output_dir"]) / data["name"]).iterdir()
         )
-        for n_name in paths:
-            seed_sets = []
-            net = Network.from_str(
-                net_path=config["base"]["output_dir"],
-                n_type=data["name"],
-                n_name=n_name.name,
-            )
-            nb_seeds = (
-                task["nb_diffusion_seeds"]
-                if task["nb_diffusion_seeds"] != -1
-                else len(net.n_graph_pt.actors_map)
-            )
-            for idx, p in enumerate(p_list):
-                p_bar.set_description_str(
-                    f"[{n_name.name}]-{data['name']}-p-{p}-{idx}/{len(p_list)}"
-                )
+        _compute_and_export_seed_sets(
+            config=config,
+            task=task,
+            p_list=p_list,
+            infmax_models=infmax_models,
+            data=data,
+            p_bar=p_bar,
+            paths=paths,
+        )
 
-                seed_set = get_seed_sets(
-                    infmax_models=infmax_models,
-                    net=net,
-                    p=p,
-                    nb_seeds=nb_seeds,
-                    protocol=config["data"]["icm"]["protocol"],
-                    repetitions_diffusion=task["stochastic_infmax"],
-                )
 
-                seed_sets.extend(seed_set)
-
-            save_path = (
-                Path(config["base"]["output_dir"]) / "tasks" / task["name"]
+def _compute_and_export_seed_sets(
+    config: dict[str, Any],
+    task: dict[str, Any],
+    p_list: list[float],
+    infmax_models: dict[str, BaseChoice],
+    data: dict[str, str],
+    p_bar: tqdm,
+    paths: list[Path],
+) -> None:
+    for n_name in paths:
+        seed_sets = []
+        net = Network.from_str(
+            net_path=config["base"]["output_dir"],
+            n_type=data["name"],
+            n_name=n_name.name,
+        )
+        nb_seeds = (
+            task["nb_diffusion_seeds"]
+            if task["nb_diffusion_seeds"] != -1
+            else len(net.n_graph_pt.actors_map)
+        )
+        for idx, p in enumerate(p_list):
+            p_bar.set_description_str(
+                f"[{n_name.name}]-{data['name']}-p-{p}-{idx}/{len(p_list)}"
             )
-            save_path.mkdir(exist_ok=True, parents=True)
-            export_dataclasses(seed_sets, save_path / f"{n_name.name}.csv")
+
+            seed_set = get_seed_sets(
+                infmax_models=infmax_models,
+                net=net,
+                p=p,
+                nb_seeds=nb_seeds,
+                protocol=config["data"]["icm"]["protocol"],
+                repetitions_diffusion=task["stochastic_infmax"],
+            )
+
+            seed_sets.extend(seed_set)
+
+        save_path = Path(config["base"]["output_dir"]) / "tasks" / task["name"]
+        save_path.mkdir(exist_ok=True, parents=True)
+        export_dataclasses(seed_sets, save_path / f"{n_name.name}.csv")
 
 
 @log_execution
@@ -85,6 +103,8 @@ def get_seed_sets(
         )
         partial_seed_sets = [
             SeedSet(
+                net_type=net.n_type,
+                net_name=net.n_name,
                 method_name=ifm_name,
                 repetition_nb=i,
                 seeds=ifm_obj(
