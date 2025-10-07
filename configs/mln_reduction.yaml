@@ -1,6 +1,7 @@
 base:
   random_seed: 43
   number_of_threads: 1
+  device: cpu # cpu / cuda:0 (gpu)
   output_dir: ./_data_results
 data:
   name: SuperSpreadersDataset
@@ -14,31 +15,39 @@ data:
     - peak_iteration
     - peak_infected
   reduce:
-    - name: ckm_physicians
+    - type: ckm_physicians
+      name: ckm_physicians
       features_type: zeros
-    # - name: eu_transportation
-    #   features_type: zeros
-    # - name: l2_course
-    #   features_type: zeros
-    # - name: arxiv_netscience_coauthorship
-    #   features_type: zeros
-    # - name: timik1q2009
+    - type: eu_transportation
+      name: eu_transportation
+      features_type: zeros
+    - type: l2_course
+      name: l2_course_net_2
+      features_type: zeros
+    - type: arxiv_netscience_coauthorship
+      name: arxiv_netscience_coauthorship
+      features_type: zeros
+    - type: timik1q2009
+      name: timik1q2009
+      features_type: zeros
+    # - type: aucs # TODO: REMOVE
+    #   name: aucs
     #   features_type: zeros
 
 reduction:
   mln_reduction_strategy: multigraph # multigraph/merged/sequential
   # device: cuda:0 # gpu
   # gpu_id: 0 # gpu
-  device: cpu # cpu
+  # device: cpu # cpu
   gpu_id: -1 # cpu
   epochs: 10
   trans_setting: trans # trans/None
-  reduction_rate: [0.75] # the percentage of the graph that will be reduced
+  reduction_rate: [0.75, 0.5] # the percentage of the graph that will be reduced
   # reduction_rate: [0.25, 0.5, 0.75] # the percentage of the graph that will be reduced
   reduction_model:
     - VariationNeighborhoods
     # - AffinityGs
-    # - LocalDegree
+    - LocalDegree
     # - GSpar
 
 infmax:
@@ -56,13 +65,19 @@ infmax:
       class: "CentralityChoice"
       parameters:
         centrality: "degree"
-    # - name: "nghb-s"
-    #   class: "CentralityChoice"
-    #   parameters:
-    #     centrality: "neighbourhood_size"
+    - name: "nghb-s"
+      class: "CentralityChoice"
+      parameters:
+        centrality: "neighbourhood_size"
     # - name: "nghb-sd"
     #   class: "NeighbourhoodSizeDiscount"
     # - name: "deg-cd"
     #   class: "DegreeCentralityDiscount"
 # TODO: ALLOW SS COMPUTATION FOR NEW MLN NETWORKS -> ADD SIMULATOR AS .gitmodule?
 # TODO: COMPUTE NEW NETWORKS -> Prepare data, prepare script, run
+
+evaluation:
+  task:
+    - name: top_spreader
+      repetitions_diffusion: 10
+      average_results: True

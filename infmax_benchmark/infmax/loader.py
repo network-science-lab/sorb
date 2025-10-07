@@ -15,6 +15,8 @@ from infmax_benchmark.infmax.models import (
 class SeedSet:
     """Aux. class to store a seed set and its metadata."""
 
+    net_type: str
+    net_name: str
     method_name: str
     repetition_nb: int
     seeds: set[str]

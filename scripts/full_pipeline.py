@@ -10,6 +10,7 @@ import hydra
 from omegaconf import DictConfig
 
 from infmax_benchmark import CONFIGS_PATH, setup
+from infmax_benchmark.evaluation.pipeline import evaluate_tasks
 from infmax_benchmark.infmax.pipeline import process_tasks
 from infmax_benchmark.reduction.pipeline import reduce_and_save
 
@@ -24,7 +25,7 @@ def main(cfg: DictConfig) -> None:
 
     reduce_and_save(config)
     process_tasks(config)
-    # TODO: EVALUATION PIPELINE
+    evaluate_tasks(config)
 
 
 if __name__ == "__main__":

@@ -32,10 +32,7 @@ def save_reduced_graph(
     save_dir.mkdir(exist_ok=True, parents=True)
 
     for layer_key in y_relations.keys():
-        _, relation, _ = layer_key
-        relation = "-".join(
-            [key for key, value in mln.layers_map.items() if value in relation]
-        )
+        relation = 'full'
         mapping = y_relations[layer_key]["mapping"]
         graph = y_relations[layer_key]["graph"]
 
@@ -50,20 +47,9 @@ def save_reduced_graph(
         if mapping:
             assert len(mln.actors_map) == len(mapping)
 
-            parsed_mapping = {}
-            for key, item in mapping.items():
-                parsed_key = [
-                    actor_key
-                    for actor_key, actor_value in mln.actors_map.items()
-                    if actor_value == key
-                ]
-                assert len(parsed_key) == 1
-                parsed_key = parsed_key[0]
-                parsed_mapping[parsed_key] = item
-
             with open(
                 file=f"{str(save_dir)}/{relation}_mapping.json",
                 mode="w",
                 encoding="utf-8",
             ) as f:
-                json.dump(parsed_mapping, f, indent=4)
+                json.dump(mapping, f, indent=4)

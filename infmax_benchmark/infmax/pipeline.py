@@ -16,7 +16,7 @@ def process_tasks(config: dict[str, Any]) -> None:
         match task["name"]:
             case "top_spreader":
                 task["nb_diffusion_seeds"] = 1
-                compute_top_spreader(  # TODO: Verify
+                compute_top_spreader(
                     config=config,
                     task=task,
                 )
