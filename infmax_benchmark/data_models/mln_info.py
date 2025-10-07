@@ -117,17 +117,17 @@ class MLNInfo:
         base_dir: Path,
     ) -> "MLNInfo":
         cls._validate_args(icm_protocol, icm_p, x_type, y_type)
-        # sp_paths_all = [ # TODO: UNCOMMENT AFTER CONNECTING SP CALCULATIONS
-        #     sp_path
-        #     for sp_path in (base_dir / "sp" / mln_type / mln_name).iterdir()
-        # ]
-        # sp_paths_filtered = cls._filter_sp_path(
-        #     sp_paths_all, icm_protocol, icm_p, mln_name
-        # )
+        sp_paths_all = [
+            sp_path
+            for sp_path in (base_dir / "sp" / mln_type / mln_name).iterdir()
+        ]
+        sp_paths_filtered = cls._filter_sp_path(
+            sp_paths_all, icm_protocol, icm_p, mln_name
+        )
         ft_path = cls._get_ft_path(x_type, mln_type, mln_name, base_dir)
 
-        # if len(sp_paths_filtered) == 0: # TODO: UNCOMMENT AFTER CONNECTING SP CALCULATIONS
-        #     raise ValueError("Incorrect data paths")
+        if len(sp_paths_filtered) == 0:
+            raise ValueError("Incorrect data paths")
         if ft_path is None and x_type == "centralities":
             raise ValueError("Incorrect data paths")
 
@@ -138,7 +138,6 @@ class MLNInfo:
             icm_p=icm_p,
             x_type=x_type,
             y_type=y_type,
-            sp_paths=[],  # TODO: REMOVE AFTER CONNECTING SP CALCULATIONS
-            # sp_paths=sp_paths_filtered, # TODO: UNCOMMENT AFTER CONNECTING SP CALCULATIONS
+            sp_paths=sp_paths_filtered,
             ft_path=ft_path,
         )
