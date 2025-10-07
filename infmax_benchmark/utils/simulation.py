@@ -1,9 +1,10 @@
+import logging
 import warnings
 from dataclasses import dataclass
+from itertools import product
 from pathlib import Path
 
 import network_diffusion as nd
-from bidict import bidict
 
 from infmax_benchmark.datamodule.loader import load_network
 
@@ -16,7 +17,7 @@ COMBINED_P = {
 }
 
 
-@dataclass(frozen=True)
+@dataclass
 class Network:
     n_type: str  # this field has been added after generation of the dataset with spread. potentials!
     n_name: str
@@ -45,3 +46,22 @@ class Network:
             self.n_graph_nx.__class__.__name__,
             id(self.n_graph_nx),
         )
+
+
+def get_parameter_space(
+    protocols: list[str],
+    p_values: list[float],
+    networks: list[str],
+    net_path: str,
+) -> product:
+    nets = []
+    for network in networks:
+        logging.info(f"Loading {network['type']} networks")
+        nets.append(
+            Network.from_str(
+                n_type=network["type"],
+                n_name=network["name"],
+                net_path=net_path,
+            )
+        )
+    return product(protocols, p_values, nets)

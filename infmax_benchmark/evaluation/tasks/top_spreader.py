@@ -126,7 +126,7 @@ def evaluation_step(
         net = Network.from_str(
             net_path=net_path,
             n_type=seed_set["net_type"],
-            n_name=seed_set["net_type"],
+            n_name=seed_set["net_name"],
         )
         case_name = f"proto-{seed_set['protocol']}--p-{round(seed_set['p'], 3)}--net-{seed_set['net_name']}"
 
