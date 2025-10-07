@@ -3,6 +3,7 @@ base:
   number_of_threads: 1
   device: cpu # cpu / cuda:0 (gpu)
   output_dir: ./_data_results
+
 data:
   name: SuperSpreadersDataset
   feature_lenght: 5

@@ -115,7 +115,7 @@ class MLNHeteroData(HeteroData):
             data[ACTOR, f"l_{idx}", ACTOR].edge_index = layer_edge_idx
 
         # tensor of labels to predict
-        # data[ACTOR].y = cls._prepare_labels(network_info, mln_torch, sp_df) # TODO: UNCOMMENT AFTER CONNECTING SP CALCULATIONS
+        data[ACTOR].y = cls._prepare_labels(network_info, mln_torch, sp_df)
         data.y_names = network_info.y_type
 
         # mask of nodes that were added artificially to obtain multiplicity

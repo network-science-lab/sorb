@@ -13,15 +13,6 @@ from infmax_benchmark.dataset.super_spreaders_dataset import (
 from infmax_benchmark.utils.misc import majority_vote_with_importance
 
 
-def _load_net_names(
-    net_type: str,
-    base_dir: Path,
-) -> list[str]:
-    return [
-        net_path.name for net_path in (base_dir / "raw" / net_type).iterdir()
-    ]
-
-
 def _load_mln_info_chunk(
     network_type: str,
     network_name: str,
