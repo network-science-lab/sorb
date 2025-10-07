@@ -32,20 +32,20 @@ def compute_rankings(
     )
     for (name, model), data in p_bar:
         paths = list(
-            (Path(config["base"]["output_dir"]) / data["name"]).iterdir()
+            (Path(config["base"]["output_dir"]) / data["type"]).iterdir()
         )
         for idx, n_name in enumerate(paths):
             ifm_results = []
-            reduction_name = n_name.name.split(f"_{data['name']}")[0]
+            reduction_name = n_name.name.split(f"_{data['type']}")[0]
             ifm_name = f"{reduction_name}_{name}"
 
             p_bar.set_description_str(
-                f"[{ifm_name}]-{data['name']}-{idx}/{len(paths)}"
+                f"[{ifm_name}]-{data['type']}-{idx}/{len(paths)}"
             )
 
             net = Network.from_str(
                 net_path=config["base"]["output_dir"],
-                n_type=data["name"],
+                n_type=data["type"],
                 n_name=n_name.name,
             )
 

@@ -11,6 +11,7 @@ from omegaconf import DictConfig
 
 from infmax_benchmark import CONFIGS_PATH, setup
 from infmax_benchmark.evaluation.pipeline import evaluate_tasks
+from infmax_benchmark.generator.pipeline import generate
 from infmax_benchmark.infmax.pipeline import process_tasks
 from infmax_benchmark.reduction.pipeline import reduce_and_save
 
@@ -23,6 +24,7 @@ from infmax_benchmark.reduction.pipeline import reduce_and_save
 def main(cfg: DictConfig) -> None:
     config = setup(cfg)
 
+    generate(config)
     reduce_and_save(config)
     process_tasks(config)
     evaluate_tasks(config)

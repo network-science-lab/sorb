@@ -1,10 +1,12 @@
 import logging
 import shutil
 import sys
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 import networkx as nx
+import yaml
 from omegaconf import DictConfig
 
 from data.tsds_utils.loaders.centrality_loader import (
@@ -18,6 +20,7 @@ from infmax_benchmark.utils.config import get_available_configs, load_config
 from infmax_benchmark.utils.logging import TqdmStream, add_tqdm_logger
 from infmax_benchmark.utils.misc import set_seed
 from infmax_benchmark.utils.reduction import AVAILABLE_AGENTS
+from simulator.src import os_utils
 
 
 def setup(cfg: DictConfig) -> dict[str, Any]:
@@ -45,6 +48,15 @@ def setup(cfg: DictConfig) -> dict[str, Any]:
             {k: v for k, v in config.items() if k != "hydra"}
         )
     )
+
+    # save the config
+    config["git_sha"] = os_utils.get_recent_git_sha()
+    config_copy = deepcopy(config)
+    del config_copy["hydra"]
+    with open(
+        f"{config['base']['output_dir']}/config.yaml", "w", encoding="utf-8"
+    ) as f:
+        yaml.dump(config_copy, f)
 
     config = _setup_reduction_methods(config)
     config = _setup_infmax_methods(config)
@@ -77,7 +89,6 @@ def _setup_infmax_methods(config: dict[str, Any]) -> dict[str, Any]:
     return config
 
 
-# TODO: UPDATE AFTER CONNECTING SP CALCULATIONS
 def _setup_data(config: dict[str, Any]) -> None:
     if not config["data"].get("reduce") or not len(config["data"]["reduce"]):
         logging.info("There is no provided data configuration")
@@ -101,26 +112,28 @@ def _setup_data(config: dict[str, Any]) -> None:
                 path=f"{str(mln_save_dir)}/{layer_name}.adjlist",
             )
 
-        sp_save_dir = save_dir / "sp" / network_info["type"] / network_info["name"]
+        sp_save_dir = (
+            save_dir / "sp" / network_info["type"] / network_info["name"]
+        )
         sp_save_dir.mkdir(exist_ok=True, parents=True)
-        sp_paths_all = load_sp_paths(
-            net_type=network_info["type"],
-            net_name=network_info["name"],
-        )
-        _ = [
-            shutil.copy(src=src, dst=sp_save_dir / src.name)
-            for src in sp_paths_all
-        ]
-
-        centrality_save_dir = (
-            save_dir / "centrality" / network_info["type"]
-        )
+        centrality_save_dir = save_dir / "centrality" / network_info["type"]
         centrality_save_dir.mkdir(exist_ok=True, parents=True)
-        src_centralities = load_centralities_path(
-            network_type=network_info["type"],
-            network_name=network_info["name"],
-        )
-        shutil.copy(
-            src=src_centralities,
-            dst=centrality_save_dir / f"{network_info['name']}.csv",
-        )
+
+        if not config.get("generator"):
+            sp_paths_all = load_sp_paths(
+                net_type=network_info["type"],
+                net_name=network_info["name"],
+            )
+            _ = [
+                shutil.copy(src=src, dst=sp_save_dir / src.name)
+                for src in sp_paths_all
+            ]
+
+            src_centralities = load_centralities_path(
+                network_type=network_info["type"],
+                network_name=network_info["name"],
+            )
+            shutil.copy(
+                src=src_centralities,
+                dst=centrality_save_dir / f"{network_info['name']}.csv",
+            )

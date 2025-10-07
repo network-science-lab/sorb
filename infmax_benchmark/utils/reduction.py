@@ -32,7 +32,7 @@ def save_reduced_graph(
     save_dir.mkdir(exist_ok=True, parents=True)
 
     for layer_key in y_relations.keys():
-        relation = 'full'
+        relation = "full"
         mapping = y_relations[layer_key]["mapping"]
         graph = y_relations[layer_key]["graph"]
 

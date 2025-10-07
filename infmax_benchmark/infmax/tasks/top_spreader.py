@@ -31,7 +31,7 @@ def compute_top_spreader(
 
     for data in p_bar:
         paths = list(
-            (Path(config["base"]["output_dir"]) / data["name"]).iterdir()
+            (Path(config["base"]["output_dir"]) / data["type"]).iterdir()
         )
         _compute_and_export_seed_sets(
             config=config,
@@ -57,7 +57,7 @@ def _compute_and_export_seed_sets(
         seed_sets = []
         net = Network.from_str(
             net_path=config["base"]["output_dir"],
-            n_type=data["name"],
+            n_type=data["type"],
             n_name=n_name.name,
         )
         nb_seeds = (
@@ -67,7 +67,7 @@ def _compute_and_export_seed_sets(
         )
         for idx, p in enumerate(p_list):
             p_bar.set_description_str(
-                f"[{n_name.name}]-{data['name']}-p-{p}-{idx}/{len(p_list)}"
+                f"[{n_name.name}]-{data['type']}-p-{p}-{idx}/{len(p_list)}"
             )
 
             seed_set = get_seed_sets(
