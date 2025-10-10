@@ -97,7 +97,7 @@ def _setup_graph_slim(
     args.device = config["base"]["device"]
     args.epochs = config["reduction"]["epochs"]
     args.save_path = (
-        f"{config['hydra']['runtime']['output_dir']}/reduction_checkpoints"
+        f"{config['base']['output_dir']}/reduction_checkpoints"
     )
 
     if reduction_model_type == "sparsification":
