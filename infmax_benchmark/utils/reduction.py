@@ -27,7 +27,7 @@ def save_reduced_graph(
         ".", "_"
     )
     save_dir = Path(
-        f"{config['hydra']['runtime']['output_dir']}/{mln.network_type}/{reduction_rate}_{agent_name}_{mln.network_name}"
+        f"{config['base']['output_dir']}/{mln.network_type}/{reduction_rate}_{agent_name}_{mln.network_name}"
     )
     save_dir.mkdir(exist_ok=True, parents=True)
 
