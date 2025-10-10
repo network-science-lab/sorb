@@ -31,6 +31,11 @@ infmax:
       stochastic_infmax: 3
     - name: ranking
       stochastic_infmax: 3
+      spreading_potential_score:
+        exposed_weight: 0.5002
+        peak_infected_weight: 0.1666
+        peak_iteration_weight: 0.1666
+        simulation_length_weight: 0.1666
   infmax_models:
     - name: "deg-c"
       class: "CentralityChoice"
@@ -42,6 +47,8 @@ evaluation:
     - name: top_spreader
       repetitions_diffusion: 10
       average_results: True
+    - name: ranking
+      metric: jaccard
 
 generator:
   spreading_model:

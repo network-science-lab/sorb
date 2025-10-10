@@ -7,16 +7,88 @@ from typing import Any
 
 from tqdm import tqdm
 
-from infmax_benchmark.infmax.loader import load_infmax_models
-from infmax_benchmark.infmax.models import BaseChoice
+from infmax_benchmark.infmax.models import BaseChoice, GroundTruth
 from infmax_benchmark.utils.simulation import Network
 from infmax_benchmark.utils.wraps import log_execution
+
+
+def compute_gt(
+    config: dict[str, Any],
+    task: dict[str, Any],
+) -> None:
+    infmax_models = ({"name": "ground_truth", "class": GroundTruth.__name__},)
+    infmax_models = {
+        "ground_truth": GroundTruth(
+            exposed_weight=task["spreading_potential_score"]["exposed_weight"],
+            simulation_length_weight=task["spreading_potential_score"][
+                "simulation_length_weight"
+            ],
+            peak_infected_weight=task["spreading_potential_score"][
+                "peak_infected_weight"
+            ],
+            peak_iteration_weight=task["spreading_potential_score"][
+                "peak_iteration_weight"
+            ],
+        )
+    }
+    iter_product = product(
+        infmax_models.items(),
+        config["data"]["reduce"],
+    )
+    total = len(infmax_models) * len(config["data"]["reduce"])
+    p_bar = tqdm(
+        iter_product,
+        desc="compute_rankings",
+        file=sys.__stdout__,
+        total=total,
+    )
+    for (name, model), data in p_bar:
+        ifm_results = []
+        paths = list(
+            (Path(config["base"]["output_dir"]) / data["type"]).iterdir()
+        )
+
+        p_bar.set_description_str(f"[{name}]-{data['type']}/{len(paths)}")
+
+        net = Network.from_str(
+            net_path=config["base"]["output_dir"],
+            n_type=data["type"],
+            n_name=data["name"],
+        )
+
+        partial_result = process_case(
+            repetitions_stochastic=task["stochastic_infmax"],
+            ifm_obj=model,
+            inv_net=net,
+            inv_proto=config["data"]["icm"]["protocol"],
+            inv_p=config["data"]["icm"]["p"],
+            reduction_name=None,
+        )
+        ifm_results.append(partial_result)
+
+        save_path = Path(config["base"]["output_dir"]) / "tasks" / task["name"]
+        save_path.mkdir(exist_ok=True, parents=True)
+        if (save_path / f"{name}.json").exists():
+            with open(save_path / f"{name}.json", "r") as file:
+                prev_results = json.load(file)
+                prev_results.extend(ifm_results)
+                ifm_results = prev_results
+        with open(save_path / f"{name}.json", "w") as file:
+            json.dump(
+                ifm_results,
+                file,
+                indent=4,
+            )
 
 
 def compute_rankings(
     config: dict[str, Any],
     task: dict[str, Any],
 ) -> None:
+    compute_gt(
+        config=config,
+        task=task,
+    )
     infmax_models = config["infmax"]["infmax_models"]
 
     iter_product = product(
@@ -36,8 +108,9 @@ def compute_rankings(
         )
         for idx, n_name in enumerate(paths):
             ifm_results = []
-            reduction_name = n_name.name.split(f"_{data['type']}")[0]
-            ifm_name = f"{reduction_name}_{name}"
+            split = n_name.name.split(f"_{data['type']}")
+            reduction_name = split[0]
+            ifm_name = f"{reduction_name}_{name}" if len(split) > 1 else name
 
             p_bar.set_description_str(
                 f"[{ifm_name}]-{data['type']}-{idx}/{len(paths)}"
@@ -83,7 +156,7 @@ def process_case(
     inv_net: Any | Network,
     inv_proto: Any,
     inv_p: Any,
-    reduction_name: str,
+    reduction_name: str | None,
 ) -> dict[str, Any]:
     inv_seeds = []
     try:
@@ -97,6 +170,7 @@ def process_case(
                 mapping=inv_net.mapping,
                 p=inv_p,
                 nb_seeds=len(inv_net.n_graph_pt.actors_map),
+                net_path=inv_net.net_path,
             )
             inv_seeds.append(repetition_seeds)
     except BaseException as e:
@@ -107,7 +181,11 @@ def process_case(
 
     return {
         "net_type": inv_net.n_type,
-        "net_name": inv_net.n_name.replace(f"{reduction_name}_", ""),
+        "net_name": (
+            inv_net.n_name.replace(f"{reduction_name}_", "")
+            if reduction_name
+            else inv_net.n_name
+        ),
         "protocol": inv_proto,
         "p": inv_p,
         "seed_sets": inv_seeds,

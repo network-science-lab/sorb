@@ -24,16 +24,18 @@ class Network:
     n_graph_pt: nd.MultilayerNetworkTorch
     n_graph_nx: nd.MultilayerNetwork
     mapping: dict[int, dict[str, float]]
+    net_path: Path
 
     @classmethod
     def from_str(cls, net_path: str, n_type: str, n_name: str) -> "Network":
+        net_path = Path(net_path)
         graph_nx, mapping = load_network(
-            net_path=Path(net_path),
+            net_path=net_path,
             n_type=n_type,
             n_name=n_name,
         )
         graph_pt = nd.MultilayerNetworkTorch.from_mln(graph_nx)
-        return cls(n_type, n_name, graph_pt, graph_nx, mapping)
+        return cls(n_type, n_name, graph_pt, graph_nx, mapping, net_path)
 
     def __repr__(self) -> str:
         return "{0} at {1}; {2}, {3}, {4} at {5}, {6} at {7}".format(
