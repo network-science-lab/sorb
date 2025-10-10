@@ -1,4 +1,6 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
+from typing import Literal
 
 import network_diffusion as nd
 import numpy as np
@@ -8,6 +10,21 @@ from network_diffusion.mln.functions import (
     neighbourhood_size,
 )
 from network_diffusion.mln.mlnetwork import MLNetworkActor, MultilayerNetwork
+
+from data.tsds_utils.loaders.constants import (
+    ACTOR,
+    AND,
+    EXPOSED,
+    NETWORK,
+    OR,
+    PEAK_INFECTED,
+    PEAK_ITERATION,
+    PROTOCOL,
+    SIMULATION_LENGTH,
+    P,
+)
+from data.tsds_utils.loaders.sp_loader import load_sp
+from simulator.src.evaluators.utils import SPScore
 
 
 class BaseChoice(ABC):
@@ -54,6 +71,91 @@ class BaseChoice(ABC):
 
         result_ranking = clustered_actors[:nb_seeds]
         return result_ranking
+
+
+class GroundTruth(BaseChoice):
+
+    is_stochastic = False
+    valid_icm_params = {
+        AND: {0.80, 0.85, 0.90, 0.95},
+        OR: {0.05, 0.10, 0.15, 0.20},
+        "WILDCARDS": {-1.0},
+    }
+
+    def __init__(
+        self,
+        exposed_weight: int,
+        simulation_length_weight: int,
+        peak_infected_weight: int,
+        peak_iteration_weight: int,
+    ) -> None:
+        self.weights = {
+            EXPOSED: exposed_weight,
+            SIMULATION_LENGTH: simulation_length_weight,
+            PEAK_INFECTED: peak_infected_weight,
+            PEAK_ITERATION: peak_iteration_weight,
+        }
+
+    @staticmethod
+    def get_sp_score(
+        sp_raw: pd.DataFrame,
+        protocol: list[str],
+        p: list[float],
+        weights: dict[str, int],
+    ) -> pd.Series:
+        """
+        Get actors that performed the best in given spreading contitions.
+
+        :param sp_raw: DataFrame loaded with `load_sp` with spreading potentials for a given network
+        :param protocol: a list of protocols to consider
+        :param p: a list of probabilities to consider
+        :param nb_seeds: top-k actors to return
+        :return: IDs of actors that performed the best in given contidions
+        """
+        sp_filtered = sp_raw[
+            sp_raw[PROTOCOL].isin([protocol]) & sp_raw[P].isin(p)
+        ]
+        sp_filtered = sp_filtered.drop([P, PROTOCOL, NETWORK], axis=1)
+        sp_mean = sp_filtered.groupby(by=[ACTOR]).mean()
+        return SPScore(
+            exposed_weight=weights[EXPOSED],
+            simulation_length_weight=weights[SIMULATION_LENGTH],
+            peak_infected_weight=weights[PEAK_INFECTED],
+            peak_iteration_weight=weights[PEAK_ITERATION],
+        )(sp_mean)
+
+    def __call__(
+        self,
+        net_type: str,
+        net_name: str,
+        protocol: Literal["OR", "AND"],
+        p: float,  # -1 is a wildcard to get avg SP for all feasible p under a given protocol
+        nb_seeds: int | None,
+        net_path: Path,
+        **kwargs,
+    ) -> list[str] | pd.Series:
+        assert (
+            p in self.valid_icm_params[protocol]
+            or p in self.valid_icm_params["WILDCARDS"]
+        ), "Evaluation is feasible only for a narrow range of p!"
+        sp_paths = [
+            path for path in (net_path / "sp" / net_type / net_name).iterdir()
+        ]
+        raw_sp = load_sp(csv_paths=sp_paths)
+        p = (
+            [p_val for p_val in self.valid_icm_params[protocol]]
+            if p == -1.0
+            else [p]
+        )
+        sp_score = self.get_sp_score(
+            sp_raw=raw_sp,
+            protocol=protocol,
+            p=p,
+            weights=self.weights,
+        )
+        if not nb_seeds:
+            return sp_score
+        return sp_score.iloc[:nb_seeds].index.tolist()
 
 
 class CentralityChoice(BaseChoice):

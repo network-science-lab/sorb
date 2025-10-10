@@ -1,6 +1,7 @@
 import logging
 from typing import Any
 
+from infmax_benchmark.evaluation.tasks.ranking import process_ranking
 from infmax_benchmark.evaluation.tasks.top_spreader import process_top_spreader
 
 
@@ -12,6 +13,7 @@ def evaluate_tasks(config: dict[str, Any]) -> None:
         return
 
     for task in config["evaluation"]["task"]:
+        logging.info(f"Processing: {task['name']}")
         match task["name"]:
             case "top_spreader":
                 process_top_spreader(
@@ -19,7 +21,10 @@ def evaluate_tasks(config: dict[str, Any]) -> None:
                     task=task,
                 )
             case "ranking":
-                pass
+                process_ranking(
+                    config=config,
+                    task=task,
+                )
             case _:
                 raise ValueError(
                     f"Task {task['name']} has not been implemented yet!"
