@@ -96,9 +96,7 @@ def _setup_graph_slim(
     args.gpu_id = config["reduction"]["gpu_id"]
     args.device = config["base"]["device"]
     args.epochs = config["reduction"]["epochs"]
-    args.save_path = (
-        f"{config['base']['output_dir']}/reduction_checkpoints"
-    )
+    args.save_path = f"{config['base']['output_dir']}/reduction_checkpoints"
 
     if reduction_model_type == "sparsification":
         import networkit as nk
