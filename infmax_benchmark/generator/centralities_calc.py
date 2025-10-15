@@ -1,7 +1,7 @@
 """Calculate available centralities for selected multilayer networks."""
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
@@ -27,11 +27,17 @@ def save_centralities(
     features_df.to_csv(save_path / f"{network_name}.csv")
 
 
-def calculate_centralities(mln_network: MultilayerNetwork) -> np.ndarray:
+def calculate_centralities(
+    mln_network: MultilayerNetwork,
+    centrality_functions: list[Callable] | None = None,
+) -> np.ndarray:
+    centrality_functions = (
+        centrality_functions if centrality_functions else CENTRALITY_FUNCTIONS
+    )
     mln_centralities: list[dict[MLNetworkActor, float]] = [
         centrality_function(mln_network)
         for centrality_function in tqdm(
-            CENTRALITY_FUNCTIONS,
+            centrality_functions,
             desc="Centralities",
         )
     ]
@@ -46,7 +52,7 @@ def calculate_centralities(mln_network: MultilayerNetwork) -> np.ndarray:
 
     features_df = pd.DataFrame(features_raw).T
     features_df = features_df.set_axis(
-        [func.__name__ for func in CENTRALITY_FUNCTIONS], axis=1
+        [func.__name__ for func in centrality_functions], axis=1
     )
 
     return features_df

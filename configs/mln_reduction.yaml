@@ -44,19 +44,24 @@ reduction:
   # reduction_rate: [0.25, 0.5, 0.75] # the percentage of the graph that will be reduced
   reduction_model:
     - VariationNeighborhoods
-    # - AffinityGs
+    - AffinityGs
     - LocalDegree
-    # - GSpar
+    - GSpar
 
 infmax:
   task:
     - name: top_spreader
-      stochastic_infmax: 3
+      stochastic_infmax: 1
       # stochastic_infmax: 30
       nb_diffusion_seeds: 1
     - name: ranking
-      stochastic_infmax: 3
+      stochastic_infmax: 1
       # stochastic_infmax: 30
+      spreading_potential_score:
+        exposed_weight: 0.5002
+        peak_infected_weight: 0.1666
+        peak_iteration_weight: 0.1666
+        simulation_length_weight: 0.1666
     # - name: seed_set # TODO: IMPLEMENT
   infmax_models:
     - name: "deg-c"
@@ -67,10 +72,10 @@ infmax:
       class: "CentralityChoice"
       parameters:
         centrality: "neighbourhood_size"
-    # - name: "nghb-sd"
-    #   class: "NeighbourhoodSizeDiscount"
-    # - name: "deg-cd"
-    #   class: "DegreeCentralityDiscount"
+    - name: "nghb-sd"
+      class: "NeighbourhoodSizeDiscount"
+    - name: "deg-cd"
+      class: "DegreeCentralityDiscount"
 # TODO: COMPUTE NEW NETWORKS -> Prepare data, prepare script, run
 
 evaluation:
@@ -78,6 +83,8 @@ evaluation:
     - name: top_spreader
       repetitions_diffusion: 10
       average_results: True
+    - name: ranking
+      metric: jaccard
 
 generator:
   spreading_model:

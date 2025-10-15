@@ -1,5 +1,6 @@
 import ast
 import glob
+import re
 from pathlib import Path
 from typing import Any
 
@@ -83,26 +84,26 @@ def aggregate_results(
         }
         for (infmax_key,), infmax_value in infmax_groups.items():
             mask = full_result["infmax_model"] == infmax_key
-            full_result.loc[mask, "gain"] = 1 - (
+            full_result.loc[mask, "gain"] = (
                 full_result.loc[mask, "gain"] / infmax_value["gain"].iloc[0]
             )
-            full_result.loc[mask, "simulation_length"] = 1 - (
+            full_result.loc[mask, "simulation_length"] = (
                 full_result.loc[mask, "simulation_length"]
                 / infmax_value["simulation_length"].iloc[0]
             )
-            full_result.loc[mask, "exposed"] = 1 - (
+            full_result.loc[mask, "exposed"] = (
                 full_result.loc[mask, "exposed"]
                 / infmax_value["exposed"].iloc[0]
             )
-            full_result.loc[mask, "not_exposed"] = 1 - (
+            full_result.loc[mask, "not_exposed"] = (
                 full_result.loc[mask, "not_exposed"]
                 / infmax_value["not_exposed"].iloc[0]
             )
-            full_result.loc[mask, "peak_infected"] = 1 - (
+            full_result.loc[mask, "peak_infected"] = (
                 full_result.loc[mask, "peak_infected"]
                 / infmax_value["peak_infected"].iloc[0]
             )
-            full_result.loc[mask, "peak_iteration"] = 1 - (
+            full_result.loc[mask, "peak_iteration"] = (
                 full_result.loc[mask, "peak_iteration"]
                 / infmax_value["peak_iteration"].iloc[0]
             )
@@ -126,7 +127,7 @@ def evaluation_step(
         net = Network.from_str(
             net_path=net_path,
             n_type=seed_set["net_type"],
-            n_name=seed_set["net_name"],
+            n_name=seed_set["base_net_name"],
         )
         case_name = f"proto-{seed_set['protocol']}--p-{round(seed_set['p'], 3)}--net-{seed_set['net_name']}"
 
@@ -207,6 +208,20 @@ def process_top_spreader(
         / "partial"
     )
     result_path.mkdir(exist_ok=True, parents=True)
+    pattern = (
+        "("
+        + "|".join(
+            sorted(
+                map(
+                    re.escape,
+                    [net["name"] for net in config["data"]["reduce"]],
+                ),
+                key=len,
+                reverse=True,
+            )
+        )
+        + ")"
+    )
 
     keys = []
     for file in data_path.iterdir():
@@ -214,6 +229,7 @@ def process_top_spreader(
         df["seeds"] = df["seeds"].apply(ast.literal_eval)
         df_groups = {k: v for k, v in df.groupby(["p", "protocol"])}
         for key, value in df_groups.items():
+            value["base_net_name"] = value["net_name"].str.extract(pattern)
             keys.append(key)
             evaluation_step(
                 net_path=config["base"]["output_dir"],

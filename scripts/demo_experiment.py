@@ -6,6 +6,8 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent.resolve()))
 
+import shutil
+
 import hydra
 import network_diffusion as nd
 import networkx as nx
@@ -16,25 +18,24 @@ from infmax_benchmark.evaluation.pipeline import evaluate_tasks
 from infmax_benchmark.generator.pipeline import generate
 from infmax_benchmark.infmax.pipeline import process_tasks
 from infmax_benchmark.reduction.pipeline import reduce_and_save
-import shutil
 
-DATA_PATH = Path(__file__).parent.parent / 'temp/data'
+
+DATA_PATH = Path(__file__).parent.parent / "temp/data"
 
 networks = [
     {
-        'name': 'Freebase',
-        'type': 'Freebase',
+        "name": "Freebase",
+        "type": "Freebase",
         "features_type": "zeros",
     }
 ]
 
-def _load_network(
-    mln_type: str
-) -> nd.MultilayerNetwork:
+
+def _load_network(mln_type: str) -> nd.MultilayerNetwork:
     layers = []
     layer_names = []
 
-    for file in (DATA_PATH / mln_type / 'adjlists').iterdir():
+    for file in (DATA_PATH / mln_type / "adjlists").iterdir():
         layer_name = file.stem
 
         if file.suffix == ".adjlist":
@@ -49,24 +50,26 @@ def _load_network(
         layer_names=layer_names,
     )
 
+
 def _copy_network_computations(
     save_dir: Path,
     net_name: str,
     net_type: str,
 ) -> None:
-    sp_save_dir = save_dir / 'sp' / net_type / net_name
+    sp_save_dir = save_dir / "sp" / net_type / net_name
     sp_save_dir.mkdir(exist_ok=True, parents=True)
     _ = [
         shutil.copy(src=src, dst=sp_save_dir / src.name)
-        for src in (DATA_PATH / net_type / 'sp').iterdir()
+        for src in (DATA_PATH / net_type / "sp").iterdir()
     ]
 
-    centrality_save_dir = save_dir / 'centrality' / net_type
+    centrality_save_dir = save_dir / "centrality" / net_type
     centrality_save_dir.mkdir(exist_ok=True, parents=True)
     shutil.copy(
-        src=DATA_PATH / net_type / 'centrality' / f"{net_name}.csv",
+        src=DATA_PATH / net_type / "centrality" / f"{net_name}.csv",
         dst=centrality_save_dir / f"{net_name}.csv",
     )
+
 
 @hydra.main(
     version_base=None,
@@ -78,10 +81,10 @@ def main(cfg: DictConfig) -> None:
     config = setup(cfg)
 
     for network in networks:
-        _network = _load_network(network['type'])
+        _network = _load_network(network["type"])
 
         save_dir = Path(config["base"]["output_dir"])
-        mln_save_dir = save_dir / network['type'] / network['name']
+        mln_save_dir = save_dir / network["type"] / network["name"]
         mln_save_dir.mkdir(exist_ok=True, parents=True)
 
         for layer_name, layer in _network.layers.items():

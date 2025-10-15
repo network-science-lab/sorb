@@ -459,7 +459,11 @@ def process_ranking(
     ]
     metric_cols = df.columns[df.columns.get_loc("auc_single") :]
 
-    pattern = "(" + "|".join(map(re.escape, base_methods)) + ")"
+    pattern = (
+        "("
+        + "|".join(sorted(map(re.escape, base_methods), key=len, reverse=True))
+        + ")"
+    )
     df["base_im"] = df["im_name"].str.extract(pattern)
 
     base = df[df["im_name"].isin(base_methods)]
