@@ -60,7 +60,7 @@ evaluation:
       average_results: True
     - name: ranking
       metric: jaccard
-generator:
+# generator:
 #   spreading_model:
 #     parameters:
 #       protocols: ["AND", "OR"]

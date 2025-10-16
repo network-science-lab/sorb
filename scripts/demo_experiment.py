@@ -5,13 +5,14 @@ from pathlib import Path
 
 
 sys.path.append(str(Path(__file__).parent.parent.resolve()))
-
+sys.path.append("/Users/mateuszstolarski/repos/infmax-trainer-icm-mln")
 import shutil
 
 import hydra
 import network_diffusion as nd
 import networkx as nx
 from omegaconf import DictConfig
+from run_evaluation import HeteroGNN_Predictor
 
 from infmax_benchmark import CONFIGS_PATH, setup
 from infmax_benchmark.evaluation.pipeline import evaluate_tasks
@@ -99,6 +100,20 @@ def main(cfg: DictConfig) -> None:
         # )
 
     config["data"]["reduce"] = networks
+
+    config["infmax"]["infmax_models"]["ts-network"]: HeteroGNN_Predictor(
+        {
+            "base": {
+                "random_seed": config["base"]["random_seed"],
+                "neptune": False,
+                "project": "infmax/infmax-gnn",
+                "run_id": "IN-832",
+                "nb_seeds": 1,
+                "icm_p": -1,
+                "device": config["base"]["device"],
+            },
+        },
+    )
 
     generate(config)
     reduce_and_save(config)
