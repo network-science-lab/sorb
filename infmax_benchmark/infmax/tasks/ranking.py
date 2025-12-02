@@ -1,13 +1,16 @@
 import json
 import logging
+import re
 import sys
 from itertools import product
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
 from tqdm import tqdm
 
 from infmax_benchmark.infmax.models import BaseChoice, GroundTruth
+from infmax_benchmark.infmax.tasks import parse_coarsened_mapping
 from infmax_benchmark.utils.simulation import Network
 from infmax_benchmark.utils.wraps import log_execution
 
@@ -63,6 +66,7 @@ def compute_gt(
             inv_proto=config["data"]["icm"]["protocol"],
             inv_p=config["data"]["icm"]["p"],
             reduction_name=None,
+            base_net_name="",
         )
         ifm_results.append(partial_result)
 
@@ -102,6 +106,20 @@ def compute_rankings(
         file=sys.__stdout__,
         total=total,
     )
+    pattern = (
+        "("
+        + "|".join(
+            sorted(
+                map(
+                    re.escape,
+                    [net["name"] for net in config["data"]["reduce"]],
+                ),
+                key=len,
+                reverse=True,
+            )
+        )
+        + ")"
+    )
     for (name, model), data in p_bar:
         paths = list(
             (Path(config["base"]["output_dir"]) / data["type"]).iterdir()
@@ -129,6 +147,7 @@ def compute_rankings(
                 inv_proto=config["data"]["icm"]["protocol"],
                 inv_p=config["data"]["icm"]["p"],
                 reduction_name=reduction_name,
+                base_net_name=re.search(pattern, net.n_name).group(1),
             )
             ifm_results.append(partial_result)
 
@@ -156,11 +175,21 @@ def process_case(
     inv_net: Any | Network,
     inv_proto: Any,
     inv_p: Any,
+    base_net_name: str,
     reduction_name: str | None,
 ) -> dict[str, Any]:
     inv_seeds = []
     try:
-        for _ in range(repetitions_stochastic if ifm_obj.is_stochastic else 1):
+        for _ in range(
+            repetitions_stochastic
+            if hasattr(ifm_obj, "is_stochastic") and ifm_obj.is_stochastic
+            else 1
+        ):
+            nb_seeds = (
+                len(inv_net.mapping)
+                if inv_net.mapping
+                else len(inv_net.n_graph_pt.actors_map)
+            )
             repetition_seeds = ifm_obj(
                 network_pt=inv_net.n_graph_pt,
                 network_nx=inv_net.n_graph_nx,
@@ -169,9 +198,22 @@ def process_case(
                 protocol=inv_proto,
                 mapping=inv_net.mapping,
                 p=inv_p,
-                nb_seeds=len(inv_net.n_graph_pt.actors_map),
+                nb_seeds=nb_seeds,
                 net_path=inv_net.net_path,
+                base_net_name=base_net_name,
             )
+
+            if isinstance(repetition_seeds, pd.DataFrame):
+                repetition_seeds = repetition_seeds.index.to_list()
+            if inv_net.mapping:
+                nb_seeds = len(inv_net.mapping)
+                repetition_seeds = parse_coarsened_mapping(
+                    result_ranking=repetition_seeds,
+                    mapping=inv_net.mapping,
+                    nb_seeds=len(inv_net.mapping),
+                )
+            repetition_seeds = repetition_seeds[:nb_seeds]
+
             inv_seeds.append(repetition_seeds)
     except BaseException as e:
         logging.exception(

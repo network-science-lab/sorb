@@ -5,8 +5,10 @@ from pathlib import Path
 
 
 sys.path.append(str(Path(__file__).parent.parent.resolve()))
+sys.path.append("/workspace/dev/infmax-trainer-icm-mln")
 sys.path.append("/Users/mateuszstolarski/repos/infmax-trainer-icm-mln")
 import shutil
+import logging
 
 import hydra
 import network_diffusion as nd
@@ -19,14 +21,20 @@ from infmax_benchmark.evaluation.pipeline import evaluate_tasks
 from infmax_benchmark.generator.pipeline import generate
 from infmax_benchmark.infmax.pipeline import process_tasks
 from infmax_benchmark.reduction.pipeline import reduce_and_save
+from infmax_benchmark.utils.misc import set_seed
 
 
-DATA_PATH = Path(__file__).parent.parent / "temp/data"
+DATA_PATH = Path(__file__).parent.parent / "temp/_data"
 
 networks = [
     {
         "name": "Freebase",
         "type": "Freebase",
+        "features_type": "zeros",
+    },
+    {
+        "name": "wikics",
+        "type": "wikics",
         "features_type": "zeros",
     }
 ]
@@ -71,6 +79,19 @@ def _copy_network_computations(
         dst=centrality_save_dir / f"{net_name}.csv",
     )
 
+def _copy_reduced_networks(
+    save_dir: Path,
+    net_name: str,
+    net_type: str,
+) -> None:
+    sp_save_dir = save_dir / net_type
+    sp_save_dir.mkdir(exist_ok=True, parents=True)
+    _ = [
+        shutil.copytree(src=src, dst=sp_save_dir / src.name, dirs_exist_ok=True)
+        for src in (DATA_PATH / net_type / "reduced").iterdir()
+    ]
+
+
 
 @hydra.main(
     version_base=None,
@@ -78,7 +99,7 @@ def _copy_network_computations(
     config_name="hydra",
 )
 def main(cfg: DictConfig) -> None:
-    cfg["experiment-reduction-config"] = "demo_experiment"
+    cfg["experiment-reduction-config"] = "demo_experiment_sequential"
     config = setup(cfg)
 
     for network in networks:
@@ -98,10 +119,15 @@ def main(cfg: DictConfig) -> None:
         #     net_type=network['type'],
         #     net_name=network['name'],
         # )
+        # _copy_reduced_networks(
+        #     save_dir=save_dir,
+        #     net_type=network['type'],
+        #     net_name=network['name'],
+        # )
 
     config["data"]["reduce"] = networks
 
-    config["infmax"]["infmax_models"]["ts-network"]: HeteroGNN_Predictor(
+    config["infmax"]["infmax_models"]["ts-network"] = HeteroGNN_Predictor(
         {
             "base": {
                 "random_seed": config["base"]["random_seed"],
@@ -115,9 +141,19 @@ def main(cfg: DictConfig) -> None:
         },
     )
 
-    generate(config)
+    # generate(config)
+    
+    if random_seed := config["base"].get("random_seed"):
+        logging.info(f"Setting randomness seed as {random_seed}!")
+        set_seed(config["base"]["random_seed"])
+    
     reduce_and_save(config)
     process_tasks(config)
+    
+    import torch
+    torch.set_default_dtype(torch.float64)
+    torch.use_deterministic_algorithms(True)
+    
     evaluate_tasks(config)
 
 

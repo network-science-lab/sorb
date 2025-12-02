@@ -37,10 +37,6 @@ def setup(cfg: DictConfig) -> dict[str, Any]:
         cofig_path=CONFIGS_PATH / f"{cfg['experiment-reduction-config']}.yaml",
     )
 
-    if random_seed := config["base"].get("random_seed"):
-        logging.info(f"Setting randomness seed as {random_seed}!")
-        set_seed(config["base"]["random_seed"])
-
     config["base"]["output_dir"] = config["hydra"]["runtime"]["output_dir"]
 
     logging.info(

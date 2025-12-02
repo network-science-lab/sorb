@@ -9,5 +9,5 @@ from infmax_benchmark.generator.centralities_calc import process_centralities
 
 
 def generate(config: dict[str, Any]) -> None:
-    process_centralities(config)
     main_generator.run_generator(config)
+    process_centralities(config)

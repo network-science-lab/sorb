@@ -36,6 +36,9 @@ infmax:
         peak_infected_weight: 0.1666
         peak_iteration_weight: 0.1666
         simulation_length_weight: 0.1666
+    - name: seed_set
+      net_percentage: [1, 3, 5]
+      stochastic_infmax: 1
   infmax_models:
     - name: "deg-c"
       class: "CentralityChoice"
@@ -49,6 +52,10 @@ evaluation:
       average_results: True
     - name: ranking
       metric: jaccard
+    - name: seed_set
+      repetitions_diffusion: 10
+      net_percentage: [1, 3, 5]
+      average_results: True
 
 generator:
   spreading_model:

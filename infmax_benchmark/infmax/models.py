@@ -34,44 +34,6 @@ class BaseChoice(ABC):
     @abstractmethod
     def __call__(self, nb_seeds: int, **kwargs) -> list[str]: ...
 
-    def _parse_coarsened_mapping(
-        self,
-        result_ranking: list[str],
-        mapping: dict[int, dict[str, float]],
-        nb_seeds: int,
-    ) -> list[str]:
-        clustered_actors = []
-        for rank in result_ranking:
-            clustered_rank = [
-                (actor, metadata)
-                for actor, metadata in mapping.items()
-                if str(metadata["supernode"]) == rank
-            ]
-            clustered_rank = sorted(
-                clustered_rank,
-                key=lambda x: x[1]["importance"],
-                reverse=True,
-            )
-            clustered_rank = [rank for rank, _ in clustered_rank]
-            clustered_actors.extend(clustered_rank)
-
-        # Add pruned actors during coarsening process
-        rest_map = [
-            (actor, metadata)
-            for actor, metadata in mapping.items()
-            if str(actor) not in clustered_actors
-        ]
-        rest_map = sorted(
-            rest_map,
-            key=lambda x: x[1]["importance"],
-            reverse=True,
-        )
-        rest_map = [rank for rank, _ in rest_map]
-        clustered_actors.extend(rest_map)
-
-        result_ranking = clustered_actors[:nb_seeds]
-        return result_ranking
-
 
 class GroundTruth(BaseChoice):
 
@@ -177,6 +139,9 @@ class CentralityChoice(BaseChoice):
         if self.centrality_name not in self.centralities:
             raise ValueError("Unknown centrality name {self.centrality_name}!")
 
+    def __repr__(self):
+        return f"<CentralityChoice_{self.centrality_name}>"
+
     def __call__(
         self,
         network_nx: nd.MultilayerNetwork,
@@ -185,17 +150,10 @@ class CentralityChoice(BaseChoice):
         **kwargs,
     ) -> list[str]:
         nb_seeds = len(mapping) if mapping else nb_seeds
-        # nb_seeds = nb_seeds if nb_seeds != -1 else len(mapping)
         centrs_df = self._calculate_centralities(network_nx)
         centr_df = centrs_df[self.centrality_name].sort_values(ascending=False)
 
         result_ranking = list(centr_df.index)[:nb_seeds]
-        if mapping:
-            result_ranking = self._parse_coarsened_mapping(
-                result_ranking=result_ranking,
-                mapping=mapping,
-                nb_seeds=nb_seeds,
-            )
 
         return result_ranking
 
@@ -240,13 +198,6 @@ class NeighbourhoodSizeDiscount(BaseChoice):
         ranking = self.selector(network=network_nx, actorwise=True)
 
         result_ranking = [str(actor.actor_id) for actor in ranking][:nb_seeds]
-
-        if mapping:
-            result_ranking = self._parse_coarsened_mapping(
-                result_ranking=result_ranking,
-                mapping=mapping,
-                nb_seeds=nb_seeds,
-            )
 
         return result_ranking
 

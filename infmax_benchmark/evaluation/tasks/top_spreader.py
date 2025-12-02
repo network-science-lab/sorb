@@ -15,7 +15,7 @@ from simulator.src.evaluators.utils import (
 )
 from simulator.src.icm.torch_model import TorchMICModel, TorchMICSimulator
 from simulator.src.sim_utils import compute_gain
-
+import logging
 
 def _obtain_full_result(
     result_files: list[str],
@@ -118,6 +118,7 @@ def evaluation_step(
     average_results: bool,
     out_dir: Path,
     device: str,
+    seed: int,
 ) -> None:
     """Run multilayer ICM on given seed set and model's parameters."""
     evaluation_results = []
@@ -135,6 +136,8 @@ def evaluation_step(
         micm = TorchMICModel(
             protocol=seed_set["protocol"],
             probability=seed_set["p"],
+            seed=seed,
+            device=device,
         )
 
         # repeat the simulation to get mean results
@@ -165,7 +168,8 @@ def evaluation_step(
                     exposed_nb=logs["exposed"],
                     total_actors=logs["exposed"] + logs["not_exposed"],
                 )
-            except:
+            except Exception as e:
+                logging.exception(e)
                 pass
             # compute boost that current seed set provides
             simulation_result = EvaluationResult(
@@ -237,7 +241,8 @@ def process_top_spreader(
                 repetitions_diffusion=task["repetitions_diffusion"],
                 average_results=task["average_results"],
                 out_dir=result_path,
-                device=config["base"]["device"],
+                seed=config["base"]["random_seed"],
+                device="cpu",
             )
 
     keys = list(set(keys))

@@ -27,6 +27,7 @@ conda env create -f env/conda.yaml
 conda activate infmax-benchmark
 pip install -e data
 pip install -e simulator
+pip install -r /workspace/dev/infmax-trainer-icm-mln/env/requirements.txt
 pip install --upgrade -r env/requirements.txt
 ```
 
