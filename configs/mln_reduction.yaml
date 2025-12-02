@@ -19,12 +19,12 @@ data:
     - type: ckm_physicians
       name: ckm_physicians
       features_type: zeros
-    - type: eu_transportation
-      name: eu_transportation
-      features_type: zeros
-    - type: l2_course
-      name: l2_course_net_2
-      features_type: zeros
+    # - type: eu_transportation
+    #   name: eu_transportation
+    #   features_type: zeros
+    # - type: l2_course
+    #   name: l2_course_net_2
+    #   features_type: zeros
     # - type: arxiv_netscience_coauthorship
     #   name: arxiv_netscience_coauthorship
     #   features_type: zeros
@@ -33,7 +33,7 @@ data:
     #   features_type: zeros
 
 reduction:
-  mln_reduction_strategy: multigraph # multigraph/merged/sequential
+  mln_reduction_strategy: sequential # multigraph/merged/sequential
   # device: cuda:0 # gpu
   # gpu_id: 0 # gpu
   # device: cpu # cpu
@@ -62,7 +62,9 @@ infmax:
         peak_infected_weight: 0.1666
         peak_iteration_weight: 0.1666
         simulation_length_weight: 0.1666
-    # - name: seed_set # TODO: IMPLEMENT
+    - name: seed_set
+      net_percentage: [1, 3, 5]
+      stochastic_infmax: 1
   infmax_models:
     - name: "deg-c"
       class: "CentralityChoice"
@@ -76,12 +78,15 @@ infmax:
       class: "NeighbourhoodSizeDiscount"
     - name: "deg-cd"
       class: "DegreeCentralityDiscount"
-# TODO: COMPUTE NEW NETWORKS -> Prepare data, prepare script, run
 
 evaluation:
   task:
     - name: top_spreader
       repetitions_diffusion: 10
+      average_results: True
+    - name: seed_set
+      repetitions_diffusion: 10
+      net_percentage: [1, 3, 5]
       average_results: True
     - name: ranking
       metric: jaccard

@@ -114,7 +114,21 @@ def cummulated_acc(
     arr_y: list[Any], arr_yhat: list[list[Any]], metric: str
 ) -> np.array:
     """Compute IoU for cufoofs from 0% to 100% of actors."""
-    assert all([len(arr_y) == len(ayh) for ayh in arr_yhat])
+    assert all([len(arr_y) == len(ayh) for ayh in arr_yhat]) # TODO: DODAC BRAKUJACYCH NA KONIEC
+    fixed_arr_yhat = []
+    for ayh in arr_yhat:
+        # brakujące elementy: co jest w arr_y, a nie ma w ayh
+        missing = [item for item in arr_y if item not in ayh]
+
+        # sortowanie brakujących
+        missing_sorted = sorted(missing)
+
+        # scalanie
+        fixed = list(ayh) + missing_sorted
+
+        fixed_arr_yhat.append(fixed)
+    arr_yhat = fixed_arr_yhat
+
     if metric == "jaccard":
         acc = jaccard_at_k
     elif metric == "prec":

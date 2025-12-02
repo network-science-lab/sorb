@@ -1,7 +1,7 @@
 base:
   random_seed: 43
   number_of_threads: 1
-  device: cpu # cpu / cuda:0 (gpu)
+  device: cuda:0 # cpu / cuda:0 (gpu)
   output_dir: ./_data_results
 
 data:
@@ -18,7 +18,7 @@ data:
 
 reduction:
   mln_reduction_strategy: multigraph # multigraph/merged/sequential
-  gpu_id: -1 # cpu
+  gpu_id: 0 # cpu
   epochs: 10
   trans_setting: trans # trans/None
   reduction_rate: [0.25, 0.5, 0.75] # the percentage of the graph that will be reduced
@@ -31,14 +31,17 @@ reduction:
 infmax:
   task:
     - name: top_spreader
-      stochastic_infmax: 30
+      stochastic_infmax: 1
     - name: ranking
-      stochastic_infmax: 30
+      stochastic_infmax: 1
       spreading_potential_score:
         exposed_weight: 0.5002
         peak_infected_weight: 0.1666
         peak_iteration_weight: 0.1666
         simulation_length_weight: 0.1666
+    - name: seed_set
+      net_percentage: [1, 3, 5]
+      stochastic_infmax: 1
   infmax_models:
     - name: "deg-c"
       class: "CentralityChoice"
@@ -60,37 +63,42 @@ evaluation:
       average_results: True
     - name: ranking
       metric: jaccard
-# generator:
-#   spreading_model:
-#     parameters:
-#       protocols: ["AND", "OR"]
-#       p_values:
-#         [
-#           0.05,
-#           0.1,
-#           0.15,
-#           0.20,
-#           0.25,
-#           0.30,
-#           0.35,
-#           0.40,
-#           0.45,
-#           0.50,
-#           0.55,
-#           0.60,
-#           0.65,
-#           0.70,
-#           0.75,
-#           0.80,
-#           0.85,
-#           0.90,
-#           0.95,
-#           1.0,
-#         ]
-#   run:
-#     nb_repetitions:
-#       diffusion: 30
-#     average_results: False
+    - name: seed_set
+      repetitions_diffusion: 10
+      net_percentage: [1, 3, 5]
+      average_results: True
 
-#   logging:
-#     compress_to_zip: False
+generator:
+  spreading_model:
+    parameters:
+      protocols: ["AND", "OR"]
+      p_values:
+        [
+          0.05,
+          0.1,
+          0.15,
+          0.20,
+          0.25,
+          0.30,
+          0.35,
+          0.40,
+          0.45,
+          0.50,
+          0.55,
+          0.60,
+          0.65,
+          0.70,
+          0.75,
+          0.80,
+          0.85,
+          0.90,
+          0.95,
+          1.0,
+        ]
+  run:
+    nb_repetitions:
+      diffusion: 30
+    average_results: False
+
+  logging:
+    compress_to_zip: False

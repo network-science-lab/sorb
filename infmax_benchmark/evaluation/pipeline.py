@@ -3,6 +3,7 @@ from typing import Any
 
 from infmax_benchmark.evaluation.tasks.ranking import process_ranking
 from infmax_benchmark.evaluation.tasks.top_spreader import process_top_spreader
+from infmax_benchmark.evaluation.tasks.seed_set import process_seed_set
 
 
 def evaluate_tasks(config: dict[str, Any]) -> None:
@@ -22,6 +23,11 @@ def evaluate_tasks(config: dict[str, Any]) -> None:
                 )
             case "ranking":
                 process_ranking(
+                    config=config,
+                    task=task,
+                )
+            case "seed_set":
+                process_seed_set(
                     config=config,
                     task=task,
                 )

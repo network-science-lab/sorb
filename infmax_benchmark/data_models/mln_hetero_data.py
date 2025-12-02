@@ -81,6 +81,12 @@ class MLNHeteroData(HeteroData):
             if file.suffix == ".adjlist":
                 layer_names.append(layer_name)
                 layer = nx.read_adjlist(str(file))
+                
+                #layer preprocessing
+                layer.remove_edges_from(nx.selfloop_edges(layer))
+                isolated = list(nx.isolates(layer))
+                layer.remove_nodes_from(isolated)
+                
                 layers.append(layer)
             else:
                 raise ValueError(f"Incompatible data file {str(file)}")

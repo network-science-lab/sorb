@@ -3,6 +3,8 @@ from collections import Counter, defaultdict
 
 import numpy as np
 import torch
+import os
+from pytorch_lightning import seed_everything
 
 
 def set_seed(seed):
@@ -11,6 +13,14 @@ def set_seed(seed):
     np.random.seed(seed)
     torch.manual_seed(seed)
 
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+    seed_everything(seed)
 
 def majority_vote(layers: dict[str, dict[int, int]]) -> dict[int, int]:
     result: dict[int, int] = {}

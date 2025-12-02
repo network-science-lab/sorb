@@ -114,17 +114,19 @@ class MLNInfo:
                 "peak_infected",
             ]
         ],
-        base_dir: Path,
+        base_dir: Path | None = None,
+        base_net_name: str | None = None,
     ) -> "MLNInfo":
+        m_name = base_net_name if base_net_name else mln_name
         cls._validate_args(icm_protocol, icm_p, x_type, y_type)
         sp_paths_all = [
             sp_path
-            for sp_path in (base_dir / "sp" / mln_type / mln_name).iterdir()
+            for sp_path in (base_dir / "sp" / mln_type / m_name).iterdir()
         ]
         sp_paths_filtered = cls._filter_sp_path(
-            sp_paths_all, icm_protocol, icm_p, mln_name
+            sp_paths_all, icm_protocol, icm_p, m_name
         )
-        ft_path = cls._get_ft_path(x_type, mln_type, mln_name, base_dir)
+        ft_path = cls._get_ft_path(x_type, mln_type, m_name, base_dir)
 
         if len(sp_paths_filtered) == 0:
             raise ValueError("Incorrect data paths")
