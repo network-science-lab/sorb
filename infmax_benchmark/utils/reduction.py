@@ -4,9 +4,44 @@ from typing import Any
 
 import networkx as nx
 from graphslim.coarsening import AffinityGs, VariationNeighborhoods
-from graphslim.sparsification import GSpar, LocalDegree
+from graphslim.sparsification import GSpar, LocalDegree, TSpanner
 
 from infmax_benchmark.data_models.mln_hetero_data import MLNHeteroData
+from graphslim.sparsification.edge_sparsification_base import EdgeSparsifier
+import networkit as nk
+from torch_geometric.utils.convert import from_networkit
+
+
+class Random(EdgeSparsifier):
+    def __init__(self, setting, data, args, **kwargs):
+        super().__init__(setting, data, args, **kwargs)
+
+    def edge_cutter(self, G):
+        args = self.args
+
+        EdgeSparsifier = nk.sparsification.RandomEdgeSparsifier()
+        Graph = EdgeSparsifier.getSparsifiedGraphOfSize(G, args.reduction_rate)
+        if args.verbose:
+            nk.overview(Graph)
+        edge_index, edge_attr = from_networkit(Graph)
+
+        return edge_index, edge_attr
+
+class ForestFire(EdgeSparsifier):
+    def __init__(self, setting, data, args, **kwargs):
+        super().__init__(setting, data, args, **kwargs)
+
+    def edge_cutter(self, G):
+        args = self.args
+
+        EdgeSparsifier = nk.sparsification.ForestFireSparsifier(0.5, 0.5)
+        Graph = EdgeSparsifier.getSparsifiedGraphOfSize(G, args.reduction_rate)
+        if args.verbose:
+            nk.overview(Graph)
+        edge_index, edge_attr = from_networkit(Graph)
+
+        return edge_index, edge_attr
+
 
 
 AVAILABLE_AGENTS = {
@@ -14,6 +49,9 @@ AVAILABLE_AGENTS = {
     "AffinityGs": AffinityGs,
     "LocalDegree": LocalDegree,
     "GSpar": GSpar,
+    "ForestFire": ForestFire,
+    "TSpanner": TSpanner,
+    "Random": Random,
 }
 
 

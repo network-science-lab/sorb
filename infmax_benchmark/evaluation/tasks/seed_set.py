@@ -79,34 +79,34 @@ def aggregate_results(
             data=data,
         )
 
-        infmax_groups = {
-            k: v for k, v in base_result_df.groupby(["infmax_model"])
-        }
-        for (infmax_key,), infmax_value in infmax_groups.items():
-            mask = full_result["infmax_model"] == infmax_key
-            full_result.loc[mask, "gain"] = (
-                full_result.loc[mask, "gain"] / infmax_value["gain"].iloc[0]
-            )
-            full_result.loc[mask, "simulation_length"] = (
-                full_result.loc[mask, "simulation_length"]
-                / infmax_value["simulation_length"].iloc[0]
-            )
-            full_result.loc[mask, "exposed"] = (
-                full_result.loc[mask, "exposed"]
-                / infmax_value["exposed"].iloc[0]
-            )
-            full_result.loc[mask, "not_exposed"] = (
-                full_result.loc[mask, "not_exposed"]
-                / infmax_value["not_exposed"].iloc[0]
-            )
-            full_result.loc[mask, "peak_infected"] = (
-                full_result.loc[mask, "peak_infected"]
-                / infmax_value["peak_infected"].iloc[0]
-            )
-            full_result.loc[mask, "peak_iteration"] = (
-                full_result.loc[mask, "peak_iteration"]
-                / infmax_value["peak_iteration"].iloc[0]
-            )
+        # infmax_groups = {
+        #     k: v for k, v in base_result_df.groupby(["infmax_model"])
+        # }
+        # for (infmax_key,), infmax_value in infmax_groups.items():
+        #     mask = full_result["infmax_model"] == infmax_key
+        #     full_result.loc[mask, "gain"] = (
+        #         full_result.loc[mask, "gain"] / infmax_value["gain"].iloc[0]
+        #     )
+        #     full_result.loc[mask, "simulation_length"] = (
+        #         full_result.loc[mask, "simulation_length"]
+        #         / infmax_value["simulation_length"].iloc[0]
+        #     )
+        #     full_result.loc[mask, "exposed"] = (
+        #         full_result.loc[mask, "exposed"]
+        #         / infmax_value["exposed"].iloc[0]
+        #     )
+        #     full_result.loc[mask, "not_exposed"] = (
+        #         full_result.loc[mask, "not_exposed"]
+        #         / infmax_value["not_exposed"].iloc[0]
+        #     )
+        #     full_result.loc[mask, "peak_infected"] = (
+        #         full_result.loc[mask, "peak_infected"]
+        #         / infmax_value["peak_infected"].iloc[0]
+        #     )
+        #     full_result.loc[mask, "peak_iteration"] = (
+        #         full_result.loc[mask, "peak_iteration"]
+        #         / infmax_value["peak_iteration"].iloc[0]
+        #     )
 
         full_result.to_csv(result_path.parent / base_result_name, index=False)
 
@@ -132,17 +132,18 @@ def evaluation_step(
         )
         case_name = f"proto-{seed_set['protocol']}--p-{round(seed_set['p'], 3)}--net-{seed_set['net_name']}"
 
-        # initialise ICM
-        micm = TorchMICModel(
-            protocol=seed_set["protocol"],
-            probability=seed_set["p"],
-            seed=seed,
-            device=device,
-        )
-
         # repeat the simulation to get mean results
         repeated_results: list[EvaluationResult] = []
-        for _ in range(repetitions_diffusion):
+        for i in range(repetitions_diffusion):
+
+            _seed = seed + i
+            # initialise ICM
+            micm = TorchMICModel(
+                protocol=seed_set["protocol"],
+                probability=seed_set["p"],
+                seed=_seed,
+                device=device,
+            )
 
             if net.mapping:
                 _seed_set = np.unique(
