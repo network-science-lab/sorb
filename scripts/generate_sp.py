@@ -18,46 +18,46 @@ from infmax_benchmark.generator.pipeline import generate
 DATA_PATH = Path(__file__).parent.parent / "temp/data"
 
 networks = [
-    {
-        "name": "ACM",
-        "type": "ACM",
-        "features_type": "zeros",
-    },
-    {
-        "name": "amazon",
-        "type": "amazon",
-        "features_type": "zeros",
-    },
-    {
-        "name": "coauthor",
-        "type": "coauthor",
-        "features_type": "zeros",
-    },
-    {
-        "name": "FinDKG",
-        "type": "FinDKG",
-        "features_type": "zeros",
-    },
-    {
-        "name": "IMDB",
-        "type": "IMDB",
-        "features_type": "zeros",
-    },
+    # {
+    #     "name": "ACM",
+    #     "type": "ACM",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "amazon",
+    #     "type": "amazon",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "coauthor",
+    #     "type": "coauthor",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "FinDKG",
+    #     "type": "FinDKG",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "IMDB",
+    #     "type": "IMDB",
+    #     "features_type": "zeros",
+    # },
     {
         "name": "ogbl",
         "type": "ogbl",
         "features_type": "zeros",
     },
-    {
-        "name": "Freebase",
-        "type": "Freebase",
-        "features_type": "zeros",
-    },
-    {
-        "name": "wikics",
-        "type": "wikics",
-        "features_type": "zeros",
-    },
+    # {
+    #     "name": "Freebase",
+    #     "type": "Freebase",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "wikics",
+    #     "type": "wikics",
+    #     "features_type": "zeros",
+    # },
 ]
 
 

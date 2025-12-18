@@ -114,7 +114,7 @@ def cummulated_acc(
     arr_y: list[Any], arr_yhat: list[list[Any]], metric: str
 ) -> np.array:
     """Compute IoU for cufoofs from 0% to 100% of actors."""
-    assert all([len(arr_y) == len(ayh) for ayh in arr_yhat]) # TODO: DODAC BRAKUJACYCH NA KONIEC
+    # assert all([len(arr_y) == len(ayh) for ayh in arr_yhat]) # TODO: DODAC BRAKUJACYCH NA KONIEC
     fixed_arr_yhat = []
     for ayh in arr_yhat:
         # brakujące elementy: co jest w arr_y, a nie ma w ayh

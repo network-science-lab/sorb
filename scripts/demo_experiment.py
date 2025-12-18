@@ -24,7 +24,7 @@ from infmax_benchmark.reduction.pipeline import reduce_and_save
 from infmax_benchmark.utils.misc import set_seed
 
 
-DATA_PATH = Path(__file__).parent.parent / "temp/_data"
+DATA_PATH = Path(__file__).parent.parent / "temp/data"
 
 networks = [
     {
@@ -36,7 +36,17 @@ networks = [
         "name": "wikics",
         "type": "wikics",
         "features_type": "zeros",
-    }
+    },
+    {
+        "name": "amazon_computers",
+        "type": "amazon_computers",
+        "features_type": "zeros",
+    },
+    {
+        "name": "IMDB",
+        "type": "IMDB",
+        "features_type": "zeros",
+    },
 ]
 
 
@@ -99,7 +109,7 @@ def _copy_reduced_networks(
     config_name="hydra",
 )
 def main(cfg: DictConfig) -> None:
-    cfg["experiment-reduction-config"] = "demo_experiment_sequential"
+    cfg["experiment-reduction-config"] = "demo_experiment"
     config = setup(cfg)
 
     for network in networks:
@@ -114,18 +124,18 @@ def main(cfg: DictConfig) -> None:
                 G=layer,
                 path=f"{str(mln_save_dir)}/{layer_name}.adjlist",
             )
-        # _copy_network_computations(
-        #     save_dir=save_dir,
-        #     net_type=network['type'],
-        #     net_name=network['name'],
-        # )
+        _copy_network_computations(
+            save_dir=save_dir,
+            net_type=network['type'],
+            net_name=network['name'],
+        )
         # _copy_reduced_networks(
         #     save_dir=save_dir,
         #     net_type=network['type'],
         #     net_name=network['name'],
         # )
 
-    config["data"]["reduce"] = networks
+    config["data"]["reduce"].extend(networks)
 
     config["infmax"]["infmax_models"]["ts-network"] = HeteroGNN_Predictor(
         {

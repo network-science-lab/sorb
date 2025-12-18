@@ -60,7 +60,7 @@ def reduce(
 
     if verbose:
         nk.overview(graph)
-    new_edge_list, new_edge_attr = agent.edge_cutter(graph)
+    # new_edge_list, new_edge_attr = agent.edge_cutter(graph)
     try:
         new_edge_list, new_edge_attr = agent.edge_cutter(graph)
     except Exception as e:
