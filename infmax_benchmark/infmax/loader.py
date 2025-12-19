@@ -5,9 +5,11 @@ from typing import Any, Literal
 
 from infmax_benchmark.infmax.models import (
     BaseChoice,
-    CentralityChoice,
+    DegreeCentrality,
     DegreeCentralityDiscount,
+    NeighbourhoodSize,
     NeighbourhoodSizeDiscount,
+    VoteRank,
 )
 
 
@@ -41,18 +43,15 @@ def load_infmax_models(
     }
 
 
-def load_infmax_model(
-    config_infmax: dict[str, Any],
-    config_sp: dict[str, int] | None = None,
-    rng_seed: int | None = None,
-    device: str | None = None,
-) -> Any:
-    if config_infmax["class"] == "CentralityChoice":
-        return CentralityChoice(
-            centrality_name=config_infmax["parameters"]["centrality"]
-        )
-    elif config_infmax["class"] == "NeighbourhoodSizeDiscount":
-        return NeighbourhoodSizeDiscount()
+def load_infmax_model(*args, config_infmax: dict[str, Any], **kwargs) -> Any:
+    if config_infmax["class"] == "DegreeCentrality":
+        return DegreeCentrality()
     elif config_infmax["class"] == "DegreeCentralityDiscount":
         return DegreeCentralityDiscount()
+    elif config_infmax["class"] == "NeighbourhoodSize":
+        return NeighbourhoodSize()
+    elif config_infmax["class"] == "NeighbourhoodSizeDiscount":
+        return NeighbourhoodSizeDiscount()
+    elif config_infmax["class"] == "VoteRank":
+        return VoteRank()
     raise ValueError(f"Unknown infmax model class: {config_infmax['class']}!")
