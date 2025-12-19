@@ -44,17 +44,15 @@ infmax:
       stochastic_infmax: 1
   infmax_models:
     - name: "deg-c"
-      class: "CentralityChoice"
-      parameters:
-        centrality: "degree"
+      class: "DegreeCentrality"
     - name: "nghb-s"
-      class: "CentralityChoice"
-      parameters:
-        centrality: "neighbourhood_size"
+      class: "NeighbourhoodSize"
     - name: "nghb-sd"
       class: "NeighbourhoodSizeDiscount"
     - name: "deg-cd"
       class: "DegreeCentralityDiscount"
+    - name: "v-rnk-m"
+      class: "VoteRank"
 
 evaluation:
   task:

@@ -40,10 +40,8 @@ infmax:
       net_percentage: [1, 3, 5]
       stochastic_infmax: 1
   infmax_models:
-    - name: "deg-c"
-      class: "CentralityChoice"
-      parameters:
-        centrality: "degree"
+  - name: "deg-c"
+    class: "DegreeCentrality"
 
 evaluation:
   task:
