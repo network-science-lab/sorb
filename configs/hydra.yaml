@@ -1,6 +1,7 @@
 hydra:
   run:
-    dir: _data_results/demo_experiment/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    dir: _data_results/model_outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    # dir: _data_results/demo_experiment/${now:%Y-%m-%d}/${now:%H-%M-%S}
     # dir: _data_results/generate_sp/${now:%Y-%m-%d}/${now:%H-%M-%S}
 
 experiment-reduction-config: mln_reduction

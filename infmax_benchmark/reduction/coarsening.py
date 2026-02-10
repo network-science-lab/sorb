@@ -64,7 +64,7 @@ def reduce_with_mapping(
         agent.args.reduction_rate -= 0.05
         logging.exception(e)
         logging.info(
-            f"For {agent}: {args.dataset} increased reduction rate to {agent.args.reduction_rate}"
+            f"For {agent}: {agent.args.dataset} increased reduction rate to {agent.args.reduction_rate}"
         )
         return reduce_with_mapping(
             agent=agent,
@@ -106,9 +106,17 @@ def reduce_with_mapping(
         save_reduced(data.adj_syn, data.feat_syn, data.labels_syn, args)
 
     # NetworkX conversion
-    if not sp.issparse(coarsen_edge):
-        coarsen_edge = sp.csr_matrix(coarsen_edge)
-    G_nx = nx.from_scipy_sparse_array(coarsen_edge)
+    G_nx = nx.Graph()
+
+    num_supernodes = data.adj_syn.shape[0]
+    G_nx.add_nodes_from(range(num_supernodes))
+
+    if isinstance(coarsen_edge, np.ndarray):
+        edge_index = coarsen_edge  # (2, E)
+    else:
+        edge_index = np.vstack(coarsen_edge.nonzero())
+
+    G_nx.add_edges_from(edge_index.T.tolist())
 
     return data, supernode_mapping, G_nx
 
@@ -126,40 +134,61 @@ def extract_node_to_supernode(
     supernode_mapping: dict[int, dict[str, int | float]] = {}
     supernode_offset: int = 0
 
-    # stopnie wierzchołków (opcjonalne)
+    inverse_actors_map = actors_map.inverse
+
     degrees = None
     if orig_adj is not None:
         degrees = np.array(orig_adj.sum(axis=1)).flatten()
 
-    for H, C, Gc in zip(candidate, C_list, Gc_list):
-        orig_nodes: list[int] = list(H.info["orig_idx"])
-        for orig_local_idx, orig_global_idx in enumerate(orig_nodes):
-            super_local: int = int(np.argmax(C[:, orig_local_idx]))
-            super_global: int = supernode_offset + super_local
-            importance = (
-                float(degrees[orig_global_idx]) if degrees is not None else 1.0
-            )
-            original_key = [
-                key
-                for key, value in actors_map.items()
-                if value == orig_global_idx
-            ][0]
-            supernode_mapping[original_key] = {
-                "supernode": super_global,
-                "importance": importance,
-            }
-        supernode_offset += Gc.W.shape[0]
+        for H, C, Gc in zip(candidate, C_list, Gc_list):
+            orig_nodes = list(H.info["orig_idx"])
 
-    # Fallback – pruned nodes
-    for map_node, node_id in actors_map.items():
-        if map_node not in supernode_mapping:
-            importance = (
-                float(degrees[node_id]) if degrees is not None else 0.0
-            )
+            for orig_local_idx, orig_global_idx in enumerate(orig_nodes):
+                super_local = int(np.argmax(C[:, orig_local_idx]))
+                super_global = supernode_offset + super_local
+
+                importance = (
+                    float(degrees[orig_global_idx]) if degrees is not None else 1.0
+                )
+
+                original_key = inverse_actors_map[orig_global_idx]
+                supernode_mapping[original_key] = {
+                    "supernode": super_global,
+                    "importance": importance,
+                }
+
+            supernode_offset += Gc.W.shape[0]
+
+    # fallbacke pruned nodes
+    if orig_adj is not None:
+        orig_to_super = {
+            actors_map[key]: val["supernode"]
+            for key, val in supernode_mapping.items()
+        }
+
+        for map_node, node_id in actors_map.items():
+
+            if map_node in supernode_mapping:
+                continue
+
+            neighbors = orig_adj[node_id].indices
+
+            neighbor_supernodes = [
+                orig_to_super[n]
+                for n in neighbors
+                if n in orig_to_super
+            ]
+
+            if neighbor_supernodes:
+                supernode = int(np.bincount(neighbor_supernodes).argmax())
+            else:
+                supernode = int(np.bincount(list(orig_to_super.values())).argmax())
+
+            importance = float(degrees[node_id]) if degrees is not None else 0.0
+
             supernode_mapping[map_node] = {
-                "supernode": supernode_offset,
+                "supernode": supernode,
                 "importance": importance,
             }
-            supernode_offset += 1
 
     return supernode_mapping

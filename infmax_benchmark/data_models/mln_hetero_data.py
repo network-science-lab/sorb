@@ -3,6 +3,7 @@
 import logging
 from pathlib import Path
 from typing import Iterable
+import numpy as np
 
 import network_diffusion as nd
 import networkx as nx
@@ -267,30 +268,35 @@ class MLNHeteroData(HeteroData):
         return (ACTOR, rel, ACTOR), slim_data
 
     def _data_to_trans_and_ind(self, data: Data) -> TransAndInd:
-        # all nodes will be in train/val/test masks
         data.y = torch.zeros(data.num_nodes, dtype=torch.long)
-
-        perm = torch.randperm(data.num_nodes)
-        idx_train = perm
-        idx_val = perm
-        idx_test = perm
-
-        train_mask = torch.zeros(data.num_nodes, dtype=torch.bool)
-        val_mask = torch.zeros(data.num_nodes, dtype=torch.bool)
-        test_mask = torch.zeros(data.num_nodes, dtype=torch.bool)
-
-        train_mask[idx_train] = True
-        val_mask[idx_val] = True
-        test_mask[idx_test] = True
-
+        num_nodes = data.num_nodes
+        assert num_nodes is not None
+        
+        if isinstance(num_nodes, torch.Tensor):
+            num_nodes = int(num_nodes.item())
+        else:
+            num_nodes = int(num_nodes)
+        
+        train_mask = torch.ones(num_nodes, dtype=torch.bool)
+        val_mask = torch.ones(num_nodes, dtype=torch.bool)
+        test_mask = torch.ones(num_nodes, dtype=torch.bool)
+        
         data.train_mask = train_mask
         data.val_mask = val_mask
         data.test_mask = test_mask
-
-        data.idx_train = idx_train
-        data.idx_val = idx_val
-        data.idx_test = idx_test
-
-        slim_data = TransAndInd(data, dataset="")
-
-        return slim_data
+        
+        data.idx_train = None
+        data.idx_val = None
+        data.idx_test = None
+        
+        class SimpleTransAndInd: # timik fixup TransAndInd raise an exception
+            def __init__(self, data):
+                self.edge_index = data.edge_index
+                self.x = data.x if hasattr(data, 'x') else None
+                self.y = data.y
+                self.num_nodes = data.num_nodes
+                self.train_mask = data.train_mask
+                self.val_mask = data.val_mask
+                self.test_mask = data.test_mask
+        
+        return SimpleTransAndInd(data)

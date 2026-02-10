@@ -47,6 +47,11 @@ networks = [
         "type": "IMDB",
         "features_type": "zeros",
     },
+    {
+        "name": "FinDKG",
+        "type": "FinDKG",
+        "features_type": "zeros",
+    },
 ]
 
 
@@ -96,10 +101,12 @@ def _copy_reduced_networks(
 ) -> None:
     sp_save_dir = save_dir / net_type
     sp_save_dir.mkdir(exist_ok=True, parents=True)
-    _ = [
-        shutil.copytree(src=src, dst=sp_save_dir / src.name, dirs_exist_ok=True)
-        for src in (DATA_PATH / net_type / "reduced").iterdir()
-    ]
+    if (DATA_PATH / net_type / "reduced").exists():
+        logging.info(f'Copying reduced networks: {net_type}')
+        _ = [
+            shutil.copytree(src=src, dst=sp_save_dir / src.name, dirs_exist_ok=True)
+            for src in (DATA_PATH / net_type / "reduced").iterdir()
+        ]
 
 
 
@@ -110,6 +117,8 @@ def _copy_reduced_networks(
 )
 def main(cfg: DictConfig) -> None:
     cfg["experiment-reduction-config"] = "demo_experiment"
+    # cfg["experiment-reduction-config"] = "demo_experiment_or"
+    # cfg["experiment-reduction-config"] = "demo_experiment_coarsening"
     config = setup(cfg)
 
     for network in networks:
@@ -135,7 +144,23 @@ def main(cfg: DictConfig) -> None:
         #     net_name=network['name'],
         # )
 
-    config["data"]["reduce"].extend(networks)
+    if cfg["experiment-reduction-config"] == "demo_experiment_or":
+        config["data"]["reduce"] = [
+            {
+                "name": "Freebase",
+                "type": "Freebase",
+                "features_type": "zeros",
+            },
+            {
+                "name": "IMDB",
+                "type": "IMDB",
+                "features_type": "zeros",
+            },
+        ]
+    elif cfg["experiment-reduction-config"] == "demo_experiment_coarsening":
+        config["data"]["reduce"].extend(networks[:-1]) # skip FinDKG
+    else:
+        config["data"]["reduce"].extend(networks)
 
     config["infmax"]["infmax_models"]["ts-network"] = HeteroGNN_Predictor(
         {

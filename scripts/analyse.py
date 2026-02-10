@@ -20,7 +20,7 @@ from infmax_benchmark.data_models.mln_hetero_data import MLNHeteroData
 from infmax_benchmark.data_models.mln_info import MLNInfo
 
 
-DATA_DIR = Path(__file__).parent.parent / '_data_results' / 'demo_experiment' / "2025-12-06/09-30-48"
+DATA_DIR = Path(__file__).parent.parent / '_data_results' / 'demo_experiment' / "2025-12-24/23-12-14"
 DOWNSTREAM_CSV = DATA_DIR / "downstream.csv"
 CENT_ORIG_CSV = DATA_DIR / "centralities_orig.csv"
 GRAPHS_DIR = DATA_DIR / "graphs"

@@ -67,7 +67,7 @@ def reduce(
         agent.args.reduction_rate += 0.05
         logging.exception(e)
         logging.info(
-            f"For {agent}: {args.dataset} increased reduction rate to {agent.args.reduction_rate}"
+            f"For {agent}: {agent.args.dataset} increased reduction rate to {agent.args.reduction_rate}"
         )
         return reduce(
             agent=agent,
@@ -76,18 +76,20 @@ def reduce(
             save=save,
         )
 
-    data.adj_syn = ei2csr(new_edge_list, graph.numberOfNodes())
-    if verbose:
-        logging.info("selected edges:", data.adj_syn.sum())
+    adj_csr = ei2csr(new_edge_list, graph.numberOfNodes())
+    data.adj_syn = to_tensor(adj_csr, device="cpu")
 
-    data.adj_syn = to_tensor(data.adj_syn, device="cpu")
+    if verbose:
+        logging.info(f"selected edges: {adj_csr.nnz}")
+
     if save:
         args = agent.args
         save_reduced(adj_syn=data.adj_syn, args=args)
 
-    if not sp.issparse(data.adj_syn.to_dense().numpy()):
-        new_edge_list = sp.csr_matrix(data.adj_syn.to_dense().numpy())
-    G_nx = nx.from_scipy_sparse_array(new_edge_list)
+    G_nx = nx.Graph()
+    G_nx.add_nodes_from(range(data.num_nodes))
+
+    G_nx.add_edges_from(new_edge_list.T.tolist())
 
     assert G_nx.number_of_nodes() == data.num_nodes
 

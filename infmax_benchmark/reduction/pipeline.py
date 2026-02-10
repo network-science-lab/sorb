@@ -2,6 +2,7 @@ import logging
 import sys
 from itertools import product
 from typing import Any, Callable
+from pathlib import Path
 
 from graphslim.config import cli
 from graphslim.dataset.loader import TransAndInd
@@ -65,6 +66,16 @@ def reduce_and_save(config: dict[str, Any]) -> None:
             reduction_rate=reduction_rate,
             reduction_model_type=reduction_type,
         )
+        
+        rr = str(config["graph_slim"].real_reduction_rate).replace(
+            ".", "_"
+        )
+        save_dir = Path(
+            f"{config['base']['output_dir']}/{mln.network_type}/{rr}_{agent_class.__name__}_{mln.network_name}"
+        )
+        if save_dir.exists():
+            continue
+        
         logging.info(
             f"Reducing: {mln.network_type}/{mln.network_name}; {agent_class.__name__}; {reduction_rate}"
         )

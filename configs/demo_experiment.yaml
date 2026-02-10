@@ -16,11 +16,11 @@ data:
     - peak_iteration
     - peak_infected
   reduce:
-    - type: arxiv_netscience_coauthorship
-      name: arxiv_netscience_coauthorship
-      features_type: zeros
     - type: timik1q2009
       name: timik1q2009
+      features_type: zeros
+    - type: arxiv_netscience_coauthorship
+      name: arxiv_netscience_coauthorship
       features_type: zeros
 
 reduction:
