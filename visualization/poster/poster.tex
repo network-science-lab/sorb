@@ -122,36 +122,38 @@
 \begin{block}{Introduction}
     Despite extensive research on influence maximisation (IM), the impact of graph reduction
     methods on the accuracy and efficiency of IM algorithms has not been systematically assessed.
-    Most existing benchmarks focus on single-relationship graphs, compare algorithms \emph{without}
-    considering the impact of incomplete data, and rarely reflect the multilayer nature of real systems.
+    Most existing benchmarks focus on single-relationship graphs, comparing algorithms \emph{without}
+    considering the effects of incomplete data, and rarely reflect the multilayer nature of real systems.
     \textbf{In this work, we address this gap by incorporating graph reduction methods into the
-    influence maximisation processing pipeline called \textit{Spreading Oriented Benchmark}, evaluating multiple approaches on a collection
+    influence maximisation processing pipeline, called \textit{Spreading Oriented Benchmark}, and evaluating multiple approaches on a collection
     of real-world multilayer graphs.}
 \end{block}
+\vspace{-0.501em}
 
 \begin{alertblock}{Contribution}
     \begin{itemize}[label=\textbullet, itemsep=0.8em]
-        \item \textit{Standardised pipeline} for evaluating IM methods under different scenarios;
-        \item \textbf{Gain/Loss} comparison of well-defined reduction models in terms of downstream tasks
+        \item \textit{Standardised pipeline} for evaluating IM methods under various scenarios;
+        \item \textbf{Gain/Loss} comparison of well-defined reduction models in terms of downstream task performance
         and computational cost;
         \item Impact of \textit{graph reduction} on different types of evaluated graphs.
     \end{itemize}
 \end{alertblock}
 
+\vspace{-0.501em}
 \begin{block}{Evaluation Tasks and Metrics}
-We evaluate the proposed methods under two complementary approaches:
-(i) comparison of predicted rankings $\hat{\mathbf{R}}=\phi(M)$ against the ground-truth ranking
-$\mathbf{R}$, and (ii) obtained seed sets of various sizes, evaluated using $\mathrm{Gain}$:
+We evaluate the proposed methods using two complementary approaches:
+(i) comparison of the predicted rankings $\hat{\mathbf{R}}=\phi(M)$ with the ground-truth ranking
+$\mathbf{R}$, and (ii) assessment of the obtained seed sets of various sizes, evaluated using $\mathrm{Gain}$:
 \begin{equation*}
-\mathrm{AUC}_{\mathrm{cutoff}} = \frac{1}{K} \sum_{k=1}^{\lfloor cK \rfloor - 1} \frac{J(k) + J(k+1)}{2},
+\mathrm{AUC}_{\mathrm{cutoff}} = \frac{1}{K} \sum_{k=1}^{\lfloor cK \rfloor - 1} \frac{J(k) + J(k+1)}{2}
 \qquad
 \mathrm{Gain} = 100 \cdot \frac{E - S}{N - S}
 \end{equation*}
 
 where $J(k)$ is the Jaccard similarity between the top-$k$ prefixes of the ground-truth ranking $\mathbf{R}$ 
 and the predicted ranking $\hat{\mathbf{R}}$, $K$ is the total number of actors, 
-$c$ is the seed-set cutoff (centile), $S$ the number of selected seeds, $E$ the number of exposed actors, 
-and $N$ the total network size.
+$c$ is the seed-set cutoff (centile), $S$ is the number of selected seeds, $E$ is the number of exposed actors, 
+and $N$ is the total network size.
 
 % Task (i): Ranking evaluation
 % J(k)   -- Jaccard similarity between the top-k prefixes of the ground-truth ranking
@@ -176,13 +178,13 @@ and $N$ the total network size.
 \begin{column}{\colwidth}
 
 \begin{exampleblock}{Dataset}
-    The proposed datase was selected based on diversification real-world networks in terms of their
-    topological characteristics like size, density or number of relationships. For each actor in each
+    The proposed dataset was selected to capture the diversity of real-world networks in terms of their
+    topological characteristics, such as size, density, and number of relationships. For each actor in each
     network, we determined their spreading potential through simulations of the
     Multilayer Independent Cascade Model (MICM) under varying spreading parameters. \\
     \begin{table}[ht!]
         \centering
-        \caption{Networks included the benchmark, with their key parameters.}
+        \caption{The networks included in the benchmark, along with their key parameters.}
         \resizebox{.915\linewidth}{!}{%
         \addtolength{\tabcolsep}{0.2em}
         \begin{tabular}{lrrrrrr}
@@ -204,7 +206,7 @@ and $N$ the total network size.
         \begin{minipage}{.8\textwidth}
         \setcounter{figure}{1}
         \includegraphics[width=\columnwidth]{figures/seed_set_gains_total.pdf}
-        \captionof{figure}{Gain obtained for different seed sizes on heterogeneous networks using various
+        \captionof{figure}{Gain achieved for different seed sizes on heterogeneous networks using various
         reduction rates.}
         \end{minipage}
     \end{center}
@@ -216,9 +218,7 @@ and $N$ the total network size.
 
 \end{columns}
 
-% \vspace{-2.7em}
 \vspace{-1.501em}
-% \vspace{-0.501em}
 \begin{center}
 \begin{minipage}{0.96\textwidth}
 \begin{beamercolorbox}{} % [rounded=true, shadow=true, leftskip=1em, rightskip=1em, sep=1em]{}
@@ -226,9 +226,9 @@ and $N$ the total network size.
         \centering
         \caption{
             Average gain/loss ($\mathrm{mean} \pm \mathrm{std}$) of the evaluated InfMax methods across
-            Homogenous/Heterogenous networks. Values represent the relative change in
-            $\mathrm{AUC}_{\mathrm{cutoff}}$ compared to the originally predicted ranking for each rate of network reduction.
-            The largest and smallest effects are highlighted in color: \biggest{biggest}, \lowest{lowest}.
+            homogeneous and heterogeneous networks. Values represent the relative change in
+            $\mathrm{AUC}_{\mathrm{cutoff}}$ compared with the originally predicted ranking for each rate of network reduction.
+            The largest and smallest effects are highlighted in colour: \biggest{biggest}, \lowest{lowest}.
         }
         \resizebox{.915\linewidth}{!}{%
         \addtolength{\tabcolsep}{0.4em}
@@ -267,15 +267,15 @@ and $N$ the total network size.
     The \textit{Spreading Oriented Benchmark} is built upon four main components:
     \begin{itemize}[label=\textbullet] % , itemsep=0.8em]
         \item \textbf{Graph reduction} as a preprocessing step for subsequent predictions;
-        \item computing the spreading potential for each actor on the original network;
+        \item Computing the spreading potential for each actor on the original network;
         \item IM model predictions on three tasks: \textit{actor ranking}, \textit{super-spreader selection}, 
         and \textit{seed set selection};
-        \item evaluating the obtained results and comparing predictions on \textbf{original vs reduced} networks.
+        \item Evaluating the obtained results and comparing predictions on \textbf{original vs reduced} networks.
     \end{itemize}
 
     A crucial aspect of the graph reduction component is how to handle multi-relational networks using algorithms
     designed for homogeneous graphs. Due to the lack of dedicated sparsification methods for this type of data, it was essential
-    to choose an approach for handling a multi-relational structure. In this work, we decided to compress heterogeneous graphs into homogeneous ones by
+    to choose an approach for handling multi-relational structures. In this work, we decided to compress heterogeneous graphs into homogeneous ones by
     \textbf{merging all network actors and edges from each layer into a single layer}. This approach
     allows us to account for the multitude of connections between nodes in the topology
     while applying reduction from the perspective of all layers.
@@ -285,7 +285,7 @@ and $N$ the total network size.
         \setcounter{figure}{0}
         \includegraphics[width=\columnwidth]{figures/pipeline.pdf}
         \captionof{figure}{The pipeline used to process networks, reduction models, and influence
-        maximisation models to obtain benchmark evaluations.}
+            maximisation models to generate benchmark evaluations.}
         \end{minipage}
     \end{center}
 \end{exampleblock}
@@ -297,14 +297,13 @@ and $N$ the total network size.
 \begin{column}{\colwidth}
 
 \begin{block}{Performence \& conclusions}
-    Using graph reduction as a preprocessing step brings $3$ main observations:
-    \begin{itemize}[label=\textbullet]
-        \item Results on heterogeneous graphs do not show improvements after applying reduction,
-        especially in the $g@1$ case, with a noticeable drop in gain;
-        \item The ranking task shows that it is possible to obtain an AUC improvement;
-        \item Graph sparsification reduces GPU memory peak, with one exception: \textit{timik} requires
-        a larger $r$ due to high density after merging layers.
-    \end{itemize}
+    Using graph reduction as a preprocessing step brings three main observations: 
+    I. Results on heterogeneous graphs do not show improvements after applying reduction,
+    especially in the $g@1$ case, with a noticeable drop in gain;
+    II. The ranking task demonstrates that an AUC improvement is possible;
+    III. Graph sparsification reduces GPU memory peak, with one exception: \textit{timik} requires
+    a larger $r$ due to the high density resulting from merging layers.
+
 
     \begin{center}
         \begin{minipage}{.8\textwidth}
@@ -314,11 +313,14 @@ and $N$ the total network size.
         \end{minipage}
     \end{center}
 
-    The results demonstrate significant potential in including \textit{Sparsification} models as part of
-    preprocessing, saving required memory while at least maintaining downstream performance. However, the lack of
-    dedicated approaches for \textit{heterogeneous} graphs remains a problem that should be addressed
-    to fully unleash the potential of graph reduction preprocessing optimisation.
+    The results demonstrate significant potential in incorporating \textit{Sparsification} models as part of
+    preprocessing, reducing the required memory while at least maintaining downstream performance. However, the lack of
+    dedicated approaches for \textit{heterogeneous} graphs remains a challenge that should be addressed
+    to fully realise the potential of graph reduction preprocessing optimisation.
 \end{block}
+
+\textit{\textbf{Acknowledgements:} The authors acknowledge support from the Academia Profesorum Iuniorum,
+funded by Wrocław University of Science and Technology. }
 
 \end{column}
 
