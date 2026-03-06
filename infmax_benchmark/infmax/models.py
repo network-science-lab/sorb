@@ -104,7 +104,7 @@ class VoteRankMLNSeedSelector(BaseSeedSelector):
 
     def actorwise(self, net: MultilayerNetwork) -> list[MLNetworkActor]:
         """Compute ranking for actors."""
-        elected_nodes = self.torch_voterank_actorwise(net=net, devie=self.device)
+        elected_nodes = self.torch_voterank_actorwise(net=net, device=self.device)
         unelected_nodes = set(net.get_actors()).difference(set(elected_nodes))
         elected_nodes.extend(unelected_nodes)
         return elected_nodes
