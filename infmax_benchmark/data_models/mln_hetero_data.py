@@ -284,10 +284,11 @@ class MLNHeteroData(HeteroData):
         data.train_mask = train_mask
         data.val_mask = val_mask
         data.test_mask = test_mask
-        
-        data.idx_train = None
-        data.idx_val = None
-        data.idx_test = None
+    
+        perm = torch.randperm(data.num_nodes)
+        idx_train = perm
+        idx_val = perm
+        idx_test = perm
         
         class SimpleTransAndInd: # timik fixup TransAndInd raise an exception
             def __init__(self, data):
@@ -298,5 +299,16 @@ class MLNHeteroData(HeteroData):
                 self.train_mask = data.train_mask
                 self.val_mask = data.val_mask
                 self.test_mask = data.test_mask
+       
+        # data.idx_train = None
+        # data.idx_val = None
+        # data.idx_test = None
+        # slim_data = SimpleTransAndInd(data)
         
-        return SimpleTransAndInd(data)
+        data.idx_train = idx_train
+        data.idx_val = idx_val
+        data.idx_test = idx_test
+        
+        slim_data = TransAndInd(data, dataset="")
+        
+        return slim_data

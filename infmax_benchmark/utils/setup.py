@@ -78,7 +78,8 @@ def _setup_infmax_methods(config: dict[str, Any]) -> dict[str, Any]:
         and type(config["infmax"]["infmax_models"]) == list
     ):
         infmax_models = load_infmax_models(
-            config_infmax=[*config["infmax"]["infmax_models"]]
+            config_infmax=[*config["infmax"]["infmax_models"]],
+            device=config['base']['device'],
         )
         config["infmax"]["infmax_models"] = infmax_models
 

@@ -53,5 +53,5 @@ def load_infmax_model(*args, config_infmax: dict[str, Any], **kwargs) -> Any:
     elif config_infmax["class"] == "NeighbourhoodSizeDiscount":
         return NeighbourhoodSizeDiscount()
     elif config_infmax["class"] == "VoteRank":
-        return VoteRank()
+        return VoteRank(kwargs.get("device"))
     raise ValueError(f"Unknown infmax model class: {config_infmax['class']}!")
