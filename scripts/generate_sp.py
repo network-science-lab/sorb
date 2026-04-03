@@ -1,0 +1,107 @@
+"""Main entrypoint to the full benchmark pipeline with example data not provided in the TopSpreadersDataset."""
+
+import sys
+from pathlib import Path
+
+
+sys.path.append(str(Path(__file__).parent.parent.resolve()))
+
+import hydra
+import network_diffusion as nd
+import networkx as nx
+from omegaconf import DictConfig
+
+from infmax_benchmark import CONFIGS_PATH, setup
+from infmax_benchmark.generator.pipeline import generate
+
+
+DATA_PATH = Path(__file__).parent.parent / "temp/data"
+
+networks = [
+    # {
+    #     "name": "ACM",
+    #     "type": "ACM",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "amazon",
+    #     "type": "amazon",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "coauthor",
+    #     "type": "coauthor",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "IMDB",
+    #     "type": "IMDB",
+    #     "features_type": "zeros",
+    # },
+    {
+        "name": "ogbl",
+        "type": "ogbl",
+        "features_type": "zeros",
+    },
+    # {
+    #     "name": "Freebase",
+    #     "type": "Freebase",
+    #     "features_type": "zeros",
+    # },
+    # {
+    #     "name": "wikics",
+    #     "type": "wikics",
+    #     "features_type": "zeros",
+    # },
+]
+
+
+def _load_network(mln_type: str) -> nd.MultilayerNetwork:
+    layers = []
+    layer_names = []
+
+    for file in (DATA_PATH / mln_type / "adjlists").iterdir():
+        layer_name = file.stem
+
+        if file.suffix == ".adjlist":
+            layer_names.append(layer_name)
+            layer = nx.read_adjlist(str(file))
+            layers.append(layer)
+        else:
+            raise ValueError(f"Incompatible data file {str(file)}")
+
+    return nd.MultilayerNetwork.from_nx_layers(
+        network_list=layers,
+        layer_names=layer_names,
+    )
+
+
+@hydra.main(
+    version_base=None,
+    config_path=str(CONFIGS_PATH),
+    config_name="hydra",
+)
+def main(cfg: DictConfig) -> None:
+    cfg["experiment-reduction-config"] = "generate_sp"
+    config = setup(cfg)
+
+    for network in networks:
+        _network = _load_network(network["type"])
+
+        save_dir = Path(config["base"]["output_dir"])
+        mln_save_dir = save_dir / network["type"] / network["name"]
+        mln_save_dir.mkdir(exist_ok=True, parents=True)
+
+        for layer_name, layer in _network.layers.items():
+            nx.write_adjlist(
+                G=layer,
+                path=f"{str(mln_save_dir)}/{layer_name}.adjlist",
+            )
+
+    config["data"]["reduce"] = networks
+
+    generate(config)
+    
+
+if __name__ == "__main__":
+    main()

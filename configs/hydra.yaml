@@ -1,0 +1,34 @@
+# job_logging=none: we add our own FileHandler per repetition, writing straight into
+# rep_dir (see experiment_setup.py::_attach_rep_log_handler) -- Hydra's own default job log
+# would otherwise duplicate the entire run log (can be multi-GB) into the throwaway
+# hydra.run.dir below, on every single process invocation, never cleaned up.
+defaults:
+  - override hydra/job_logging: none
+  - _self_
+
+hydra:
+  run:
+    dir: _data_results/model_outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}
+    # dir: _data_results/generate_sp/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  # No .hydra/ metadata subdir either -- same reasoning as job_logging=none above: it's
+  # Hydra's own bookkeeping, never read by anything in this repo, and would otherwise pile
+  # up unused in the throwaway run dir on every invocation.
+  output_subdir: null
+
+# Default experiment config (a file in configs/, without the .yaml suffix). Override on
+# the CLI, e.g. `experiment-reduction-config=main_experiment_coarsening`.
+experiment-reduction-config: main_experiment
+
+# Sharding overrides, pre-declared here (rather than in every experiment config) so they
+# can be set from the CLI without a `+` -- see
+# infmax_benchmark/utils/experiment_setup.py::run_repetitions.
+base:
+  rep_ids: null # explicit repetition indices for this process, e.g. base.rep_ids=[0,1];
+    # overrides the base.n_repetitions loop -- lets several processes each compute one
+    # repetition of the same logical experiment in parallel.
+  results_dir: null # write rep_<i> dirs directly here (e.g. _results/per_layer_experiment)
+    # instead of the timestamped Hydra run dir, so parallel processes converge on one layout.
+
+# Restrict data.reduce / data.stage_local to these network `type`/`name` values, e.g.
+# `only_networks=[IMDB]`. Leave null to run the experiment's full network list.
+only_networks: null
