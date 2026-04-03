@@ -1,0 +1,86 @@
+# Exact r=0 reference point of the representation offset (revision): the IM models run on
+# the unreduced network after flattening, no edge removed. Reducer `Identity` keeps every
+# edge, the pipeline stores the result as a simple nx.Graph (parallel edges collapsed),
+# so the IM input is the simple union of layers. `flatten_baseline_merged.yaml` is the
+# same run with mln_reduction_strategy=merged; at r=0 both must give the same graph.
+# THIS FILE: the merged leg.
+# One repetition (rep_0, seed 44 as main rep_0): AUC_cutoff of every IM model on the
+# native networks is the same in main rep_0..3 (heuristics and ts-net exactly, v-rnk-m
+# within 0.00023), so more repetitions would not change the offset.
+base:
+  random_seed: 44
+  number_of_threads: 1
+  device: cuda:0 # cpu / cuda:0 (gpu)
+  output_dir: ./_data_results
+  n_repetitions: 1 # run with base.rep_ids=[0] base.results_dir=... -> rep_0, seed 44
+
+data:
+  name: SuperSpreadersDataset
+  feature_lenght: 5
+  icm:
+    protocol: AND
+    p: -1 # AND: {0.80, 0.85, 0.90, 0.95}, OR: {0.05, 0.10, 0.15, 0.20}, -1 to avg SP in protocol
+  output_label_name:
+    - simulation_length
+    - exposed
+    - peak_iteration
+    - peak_infected
+  # The 4 multilayer networks (same set as merged_experiment.yaml).
+  reduce:
+    - type: timik1q2009
+      name: timik1q2009
+      features_type: zeros
+    - type: arxiv_netscience_coauthorship
+      name: arxiv_netscience_coauthorship
+      features_type: zeros
+  stage_local:
+    - type: Freebase
+      name: Freebase
+      features_type: zeros
+    - type: IMDB
+      name: IMDB
+      features_type: zeros
+
+reduction:
+  mln_reduction_strategy: merged # flatten_baseline.yaml is the flattened (multigraph) leg
+  gpu_id: 0 # cpu
+  epochs: 10
+  trans_setting: trans # trans/None
+  reduction_rate: [ 0.0 ]
+  reduction_model:
+    - Identity
+
+infmax:
+  task:
+    - name: ranking
+      stochastic_infmax: 1
+      spreading_potential_score:
+        exposed_weight: 0.5002
+        peak_infected_weight: 0.1666
+        peak_iteration_weight: 0.1666
+        simulation_length_weight: 0.1666
+    # seed_set at r=0 is not needed for the AUC offset and costs MICM simulations of
+    # the Identity and the Original case; uncomment here and in `evaluation` to add it.
+    # - name: seed_set
+    #   net_percentage: [ 1, 3, 5 ]
+    #   stochastic_infmax: 1
+  infmax_models:
+    - name: "deg-c"
+      class: "DegreeCentrality"
+    - name: "nghb-s"
+      class: "NeighbourhoodSize"
+    - name: "nghb-sd"
+      class: "NeighbourhoodSizeDiscount"
+    - name: "deg-cd"
+      class: "DegreeCentralityDiscount"
+    - name: "v-rnk-m"
+      class: "VoteRank"
+
+evaluation:
+  task:
+    - name: ranking
+      metric: jaccard
+    # - name: seed_set
+    #   repetitions_diffusion: 30
+    #   net_percentage: [ 1, 3, 5 ]
+    #   average_results: True

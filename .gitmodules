@@ -1,0 +1,6 @@
+[submodule "data"]
+	path = data
+	url = git@github.com:network-science-lab/top-spreaders-dataset.git
+[submodule "simulator"]
+	path = simulator
+	url = https://github.com/network-science-lab/infmax-simulator-icm-mln.git
